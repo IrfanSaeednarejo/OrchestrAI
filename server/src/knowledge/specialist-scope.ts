@@ -1,9 +1,8 @@
 // src/knowledge/specialist-scope.ts
 //
-// Locked mapping from the RAG Permission Matrix (decisions-and-principles.md).
-// This is a v1 one-document-per-specialist simplification: each specialist can
-// access at most one {domain, topic} pair. The topic strings must exactly match
-// the values used in documents.ts — do not invent new ones.
+// Locked mapping from the RAG Permission Matrix (decisions-and-principles.md),
+// expanded per OD-39 to cover all 12 corpus topics across the 5 RAG-enabled
+// specialists while keeping profile and general_assistant at null.
 
 import type { KnowledgeDomain } from '../persistence/repositories/knowledge.repository.js';
 import type { SpecialistId } from '../tools/permissions.js';
@@ -11,15 +10,15 @@ import type { SpecialistId } from '../tools/permissions.js';
 // Canonical identifier is SpecialistId; SpecialistName retained as a compatibility alias.
 export type SpecialistName = SpecialistId;
 
-export type KnowledgeScope = { domain: KnowledgeDomain; topic: string } | null;
+export type KnowledgeScope = { domain: KnowledgeDomain; topics: readonly string[] } | null;
 
 // Record (not Partial<Record>) — omitting any specialist is a compile error.
 const SPECIALIST_KNOWLEDGE_SCOPE: Record<SpecialistId, KnowledgeScope> = {
-  order_tracking: { domain: 'orders', topic: 'shipping' },
-  returns:        { domain: 'orders', topic: 'returns' },
-  payment:        { domain: 'payments', topic: 'payments' },
-  refund:         { domain: 'payments', topic: 'refunds' },
-  account_access:    { domain: 'account', topic: 'account_security' },
+  order_tracking:    { domain: 'orders',   topics: ['shipping', 'cancellations'] },
+  returns:           { domain: 'orders',   topics: ['returns', 'exchanges'] },
+  payment:           { domain: 'payments', topics: ['payments', 'methods'] },
+  refund:            { domain: 'payments', topics: ['refunds', 'disputes'] },
+  account_access:    { domain: 'account',  topics: ['account_security', 'privacy', 'data_deletion', 'notifications'] },
   profile:           null,
   general_assistant: null,
 };

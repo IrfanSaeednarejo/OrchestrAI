@@ -165,6 +165,20 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **Mitigation (Phase 37)**: Mitigated in Phase 37c.2 by normalizing `"12.95 dollars"` to `"$12.95"` in `orders-exchanges-instant-swap.md`.
     - **Root Fix (Phase 38+)**: Either tighten the heading regex (require sentence-case start + minimum length) or add a post-parse defensive guard in `ingest.ts` (if any chunk < 300 chars, HALT and report). Recommended: add the post-parse chunk-length check to `ingest.ts` as a defensive guard.
 
+39. [RESOLVED 2026-11-27] **OD-39: Multi-Topic Specialist Knowledge Scope Expansion (`specialist-scope.ts`)**:
+    - **Problem**: `SPECIALIST_KNOWLEDGE_SCOPE` in `server/src/knowledge/specialist-scope.ts` currently maps each specialist to a single `{ domain, topic }`, leaving 7 of the 12 corpus topics (`orders/exchanges`, `orders/cancellations`, `payments/disputes`, `payments/methods`, `account/privacy`, `account/data_deletion`, `account/notifications` — 25 of 42 docs) unreachable at runtime.
+    - **Options**:
+      - *Option A (Recommended)*: Expand `KnowledgeScope` from `{ domain: KnowledgeDomain; topic: string }` to `{ domain: KnowledgeDomain; topics: readonly string[] } | null`, mapping:
+        - `order_tracking`: `orders` -> `['shipping', 'cancellations']`
+        - `returns`: `orders` -> `['returns', 'exchanges']`
+        - `payment`: `payments` -> `['payments', 'methods']`
+        - `refund`: `payments` -> `['refunds', 'disputes']`
+        - `account_access`: `account` -> `['account_security', 'privacy', 'data_deletion', 'notifications']`
+        - `profile`: `null`, `general_assistant`: `null` (unchanged)
+      - *Option B*: Add new specialist agents for each topic (`cancellations`, `exchanges`, `disputes`, `privacy`, etc.). Rejected — violates scope (no new agents/routing changes needed when existing domain specialists already own those intents).
+    - **Tradeoffs**: `retrieveKnowledge` already accepts `topics: string[]`, so Option A requires only updating `specialist-scope.ts`, `scoped-retrieval.ts` (`topics: [...scope.topics]`), and unit/boundary tests (`specialist-scope.test.ts`, `scoped-retrieval.test.ts`). No schema, router, or specialist prompt changes required.
+    - **Approval gate**: Awaiting explicit owner approval (`APPROVED: OD-39`) before modifying `specialist-scope.ts`.
+
 
 
 
