@@ -194,3 +194,38 @@ Negative queries evaluate topics not present in any policy document (e.g. crypto
 | **MRR** | 0.750 | 0.649 | 0.101 |
 | **search_ms (mean)** | 280.3ms | 1095.6ms | -815.3ms |
 | **search_ms (p50)** | 240.8ms | 1043.8ms | -803.0ms |
+
+---
+
+## Ablation Results (Gate 6)
+
+*(Scoped mode, $n=249$ answerable + $14$ negatives, cache-warm `263/263` queries, `0` API calls)*
+
+| Config | Scoped hit@3 | Scoped hit@1 | Scoped MRR |
+|---|---:|---:|---:|
+| Dense-only | **93.2%** | **61.5%** | **0.757** |
+| Hybrid RRF | 92.8% | 60.6% | 0.750 |
+| Sparse-only | 6.8% | 6.0% | 0.064 |
+| ef_search=40 | 92.8% | 60.6% | 0.750 |
+| ef_search=100 | 92.8% | 60.6% | 0.750 |
+| ef_search=200 | 92.8% | 60.6% | 0.750 |
+| k=30 | 92.8% | 60.6% | 0.750 |
+| k=60 | 92.8% | 60.6% | 0.750 |
+| k=100 | 92.8% | 60.6% | 0.750 |
+
+### Comparison to Phase 38 Ablation (`v3.0.0` vs `v3.1.0`)
+
+| Config | v3.0.0 | v3.1.0 | Δ | Interpretation |
+|---|---:|---:|---:|---|
+| Dense-only | 84.7% | **93.2%** | +8.5 pp | Tracks scoped eval lift; ranks #1 overall |
+| Hybrid RRF | 83.9% | **92.8%** | +8.9 pp | Tracks scoped eval lift; slightly below dense-only |
+| Sparse-only | 4.0% | **6.8%** | +2.8 pp | Natural-language queries rarely match exact lexical terms |
+| Gap (dense − hybrid) | +0.8 pp | **+0.4 pp** | −0.4 pp | Narrowed within noise; dense-only still ≥ hybrid |
+
+**Verdict — Null Result Confirmed (Outcome A):** Dense-only still beats Hybrid RRF (`93.2%` vs `92.8%`, `+0.4 pp` scoped; `83.5%` vs `82.7%`, `+0.8 pp` unscoped), and all `ef_search` (`40/100/200`) and RRF `k` (`30/60/100`) sweeps remain completely flat at `92.8%`. **Hybrid RRF's contribution is below measurement noise at this corpus size regardless of label quality.**
+
+---
+
+## Known regression (1/249)
+
+`s-notifications-002-p2` moved from PASS to FAIL after relabeling. Seed was the sole X20-alignment case (new gold at retriever rank 4–20 for the `-m` variant). `-m` and `-p1` variants of the same seed were unaffected. Net acceptable cost of an otherwise 22-query net gain.
