@@ -1,0 +1,17 @@
+[
+  {
+    "seed_id": "s-exchanges-002",
+    "decision": "KEEP_OLD",
+    "note": "Labeler went wrong direction: old gold 'How do size and color exchanges work with inventory?' is more specific to query 'want to swap size on my order' than new 'What is the step-by-step exchange process?'"
+  },
+  {
+    "seed_id": "s-methods-002",
+    "decision": "KEEP_OLD",
+    "note": "Old and new answer near-identically to query 'can i pay with apple pay or paypal'; new not in retriever top-3; keeping old avoids regression risk"
+  },
+  {
+    "seed_id": "s-data-deletion-007",
+    "decision": "KEEP_OLD",
+    "note": "NO_GOOD_CANDIDATE: no single chunk answers 'will vaulted payment credentials be accessible if account is revived during grace period'; retained for N comparability; corpus gap for future expansion"
+  }
+]

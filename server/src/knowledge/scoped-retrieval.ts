@@ -27,7 +27,7 @@ export async function searchKnowledgeForSpecialist(
   return retrieveKnowledge({
     query: input.query,
     domains: [scope.domain],
-    topics: [scope.topic],
+    topics: [...scope.topics],
     topK: input.topK ?? 3,
     minSimilarity: MIN_SIMILARITY,
   });

@@ -5,28 +5,58 @@ import type { SpecialistId } from '../tools/permissions.js';
 
 describe('specialist-scope', () => {
   describe('getKnowledgeScope — one assertion per specialist', () => {
-    it('order_tracking -> { domain: orders, topic: shipping }', () => {
-      expect(getKnowledgeScope('order_tracking')).toEqual({ domain: 'orders', topic: 'shipping' });
+    it('order_tracking -> { domain: orders, topics: [shipping, cancellations] }', () => {
+      expect(getKnowledgeScope('order_tracking')).toEqual({
+        domain: 'orders',
+        topics: ['shipping', 'cancellations'],
+      });
     });
 
-    it('returns -> { domain: orders, topic: returns }', () => {
-      expect(getKnowledgeScope('returns')).toEqual({ domain: 'orders', topic: 'returns' });
+    it('returns -> { domain: orders, topics: [returns, exchanges] }', () => {
+      expect(getKnowledgeScope('returns')).toEqual({
+        domain: 'orders',
+        topics: ['returns', 'exchanges'],
+      });
     });
 
-    it('payment -> { domain: payments, topic: payments }', () => {
-      expect(getKnowledgeScope('payment')).toEqual({ domain: 'payments', topic: 'payments' });
+    it('payment -> { domain: payments, topics: [payments, methods] }', () => {
+      expect(getKnowledgeScope('payment')).toEqual({
+        domain: 'payments',
+        topics: ['payments', 'methods'],
+      });
     });
 
-    it('refund -> { domain: payments, topic: refunds }', () => {
-      expect(getKnowledgeScope('refund')).toEqual({ domain: 'payments', topic: 'refunds' });
+    it('refund -> { domain: payments, topics: [refunds, disputes] }', () => {
+      expect(getKnowledgeScope('refund')).toEqual({
+        domain: 'payments',
+        topics: ['refunds', 'disputes'],
+      });
     });
 
-    it('account_access -> { domain: account, topic: account_security }', () => {
-      expect(getKnowledgeScope('account_access')).toEqual({ domain: 'account', topic: 'account_security' });
+    it('account_access -> { domain: account, topics: [account_security, privacy, data_deletion, notifications] }', () => {
+      expect(getKnowledgeScope('account_access')).toEqual({
+        domain: 'account',
+        topics: ['account_security', 'privacy', 'data_deletion', 'notifications'],
+      });
     });
 
     it('profile -> null (no RAG access)', () => {
       expect(getKnowledgeScope('profile')).toBeNull();
+    });
+
+    it('general_assistant -> null (no RAG access)', () => {
+      expect(getKnowledgeScope('general_assistant')).toBeNull();
+    });
+  });
+
+  describe('corpus topic coverage', () => {
+    it('covers all 12 corpus topics without overlap across specialists', () => {
+      const assignedTopics = Object.values(SPECIALIST_KNOWLEDGE_SCOPE)
+        .filter((s): s is NonNullable<typeof s> => s !== null)
+        .flatMap((s) => s.topics.map((t) => `${s.domain}/${t}`));
+
+      expect(new Set(assignedTopics).size).toBe(12);
+      expect(assignedTopics).toHaveLength(12);
     });
   });
 
