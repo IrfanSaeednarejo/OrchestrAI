@@ -30,7 +30,11 @@ import { config } from '../src/shared/config.js';
 // --- Configuration & Paths ---
 const SCRIPT_DIR = import.meta.dirname;
 const CACHE_DIR = path.resolve(SCRIPT_DIR, '.embed-cache');
-const GOLDEN_PATH = path.resolve(SCRIPT_DIR, '../../eval/knowledge-golden-dataset.v3.json');
+const datasetArgIdx = process.argv.indexOf('--dataset');
+const GOLDEN_PATH =
+  datasetArgIdx !== -1 && process.argv[datasetArgIdx + 1]
+    ? path.resolve(process.cwd(), process.argv[datasetArgIdx + 1])
+    : path.resolve(SCRIPT_DIR, '../../eval/knowledge-golden-dataset.v3.json');
 const RESULTS_DIR = path.resolve(SCRIPT_DIR, '../../benchmarks/results');
 
 const EMBEDDING_MODEL = 'gemini-embedding-001';
