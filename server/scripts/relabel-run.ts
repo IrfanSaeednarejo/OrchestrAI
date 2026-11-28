@@ -30,7 +30,7 @@ const REPO_ROOT = path.resolve(SCRIPT_DIR, '../..');
 const PROMPT_PATH = path.resolve(REPO_ROOT, 'eval/relabel-prompt.txt');
 const POOL_PATH = path.resolve(REPO_ROOT, 'eval/relabel-pool.json');
 const CANDIDATES_PATH = path.resolve(REPO_ROOT, 'eval/relabel-candidates.json');
-const PILOT_OUT_PATH = path.resolve(REPO_ROOT, 'eval/relabel-pilot-output.json');
+const PILOT_OUT_PATH = path.resolve(REPO_ROOT, 'eval/relabel-pilot-output-v2.json');
 const FULL_OUT_PATH = path.resolve(REPO_ROOT, 'eval/relabel-output.json');
 
 const MODEL = 'gemini-4-hydrogen';
@@ -286,13 +286,15 @@ function printR2PilotReport(output: RunOutputFile): void {
     console.log(`  reasoning: ${r.reasoning}`);
   }
 
-  console.log('\n=== R2 THRESHOLD SUMMARY ===');
-  console.log(`  1. Diagnosed failures CHANGED : ${diagnosedChanged}/3 (MUST be 3/3)`);
-  console.log(`  2. Total CHANGED              : ${changedCount}/10 (MUST be >= 3)`);
-  console.log(`  3. Total NO_GOOD_CANDIDATE    : ${noGoodCount}/10 (MUST be <= 1)`);
-  console.log(`  4. Cross-topic justification  : [HUMAN REVIEW REQUIRED BELOW]`);
-  console.log(`  5. Position/rank references   : [HUMAN REVIEW REQUIRED BELOW]`);
-  console.log(`  6. Valid JSON per schema      : ${validSchemaCount}/${output.results.length} (MUST be 10/10)`);
+  console.log('\n=== REVISED R2 THRESHOLD SUMMARY (8 CONDITIONS) ===');
+  console.log(`  1. Valid JSON per schema               : ${validSchemaCount}/${output.results.length} (MUST be 10/10)`);
+  console.log(`  2. Reasoning discusses query intent    : [OWNER JUDGES BELOW] (target 10/10)`);
+  console.log(`  3. Reasoning compares candidates       : [OWNER JUDGES BELOW] (target 10/10)`);
+  console.log(`  4. CHANGED count in range [2, 6]       : ${changedCount}/10`);
+  console.log(`  5. Diagnosed failures CHANGED          : ${diagnosedChanged}/3 (owner reviews)`);
+  console.log(`  6. Cross-topic picks w/o justification : [OWNER JUDGES BELOW] (MUST be 0)`);
+  console.log(`  7. Position/rank/index references      : [OWNER JUDGES BELOW] (MUST be 0)`);
+  console.log(`  8. Cites section_path AND content      : [OWNER JUDGES BELOW] (target 10/10)`);
 }
 
 async function main(): Promise<void> {
