@@ -60,7 +60,7 @@ interface GoldenDatasetRaw {
 interface QueryVariantsUsed {
   messy: string | null;
   paraphrase: string | null;
-  used_for_labeling: '-m' | '-p1' | 'snippet_fallback';
+  used_for_labeling: '-m' | '-p1';
 }
 
 interface ChunkRow {
@@ -83,7 +83,7 @@ interface CandidateEntry {
 interface PoolSeedEntry {
   seed_id: string;
   query: string;
-  query_source: 'messy' | 'paraphrase' | 'snippet_fallback';
+  query_source: '-m' | '-p1';
   domain: string;
   topic: string;
   candidates: CandidateEntry[];
@@ -164,6 +164,7 @@ async function main(): Promise<void> {
 
     const poolEntries: PoolSeedEntry[] = [];
     const candidateEntries: CandidatesSeedEntry[] = [];
+    const excludedSeeds: string[] = [];
 
     for (const seed of rawSeeds) {
       const rng = createSeededRng(seed.seed_id);
@@ -259,13 +260,15 @@ async function main(): Promise<void> {
         seedVariants.find((q) => q.id === `${seed.seed_id}-p1`) ??
         seedVariants.find((q) => q.variant_type === 'paraphrase') ??
         null;
-      const usedForLabeling: '-m' | '-p1' | 'snippet_fallback' = messyQ ? '-m' : (p1Q ? '-p1' : 'snippet_fallback');
       const labelQuery = messyQ?.query ?? p1Q?.query;
       if (!labelQuery) {
-        // Fall back to raw snippet for seeds whose golden variants are all excluded
-        console.warn(`  COVERAGE WARNING: ${seed.seed_id} has no active -m or -p1 variant; falling back to snippet.`);
+        // Exclude seeds whose golden variants are all excluded (avoids snippet-as-query anchor bias)
+        console.warn(`  EXCLUDED: ${seed.seed_id} has no active -m or -p1 variant in v3 dataset; skipping.`);
+        excludedSeeds.push(seed.seed_id);
+        continue;
       }
-      const finalQuery = labelQuery ?? seed.snippet;
+      const usedForLabeling: '-m' | '-p1' = messyQ ? '-m' : '-p1';
+      const finalQuery = labelQuery;
 
       poolEntries.push({
         seed_id: seed.seed_id,
@@ -314,21 +317,15 @@ async function main(): Promise<void> {
     const p1FallbackCount = candidateEntries.filter(
       (e) => e.query_variants_used.used_for_labeling === '-p1'
     ).length;
-    const snippetFallbackCount = candidateEntries.filter(
-      (e) => e.query_variants_used.used_for_labeling === 'snippet_fallback'
-    ).length;
 
-    console.log(`Generated ${poolEntries.length} seeds.`);
+    console.log(`Generated ${poolEntries.length} seeds (excluded ${excludedSeeds.length}: ${excludedSeeds.join(', ') || 'none'}).`);
     console.log(`  Pool file        : ${POOL_OUT_PATH}`);
     console.log(`  Candidates file  : ${CANDIDATES_OUT_PATH}`);
     console.log(`  Candidate count  : min=${min}, max=${max}, median=${median}`);
     console.log(`  With current gold: ${withCurrentGold}/${candidateEntries.length}`);
-    console.log(`  Query variants   : -m=${messyCount}, -p1_fallback=${p1FallbackCount}, snippet_fallback=${snippetFallbackCount}`);
+    console.log(`  Query variants   : -m=${messyCount}, -p1_fallback=${p1FallbackCount}, snippet_fallback=0`);
     if (p1FallbackCount > 10) {
       console.warn(`  COVERAGE WARNING : ${p1FallbackCount} seeds fell back to -p1 (> 10).`);
-    }
-    if (snippetFallbackCount > 0) {
-      console.warn(`  COVERAGE WARNING : ${snippetFallbackCount} seeds fell back to snippet (no active variants).`);
     }
 
     if (min < 30) {
