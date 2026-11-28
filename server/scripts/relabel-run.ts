@@ -143,7 +143,7 @@ function parseArgs(argv: string[]) {
 
 function isTransientError(err: unknown): boolean {
   const msg = String(err instanceof Error ? err.message : err).toLowerCase();
-  if (msg.includes('perday') || msg.includes('per day')) {
+  if (msg.includes('perday') || msg.includes('per day') || msg.includes('permission_denied') || msg.includes('"code":403')) {
     return false;
   }
   return (
