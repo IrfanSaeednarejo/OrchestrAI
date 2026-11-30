@@ -361,9 +361,14 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - Field semantics: `relevanceScore` = `1 - distance` in dense path, `rrfScore` in hybrid path. `similarity` = `1 - distance` in both. No downstream consumer thresholds on `relevanceScore` today; any future consumer must threshold on `similarity` for cross-mode comparability.
 - Sequencing note: 40-B.0 (hybrid flag off) was executed and verified before Gate 1 of the 40-B plan was approved. Gate 1 governs 40-B.1–B.5 (abstention gate) only. 40-B.0 is a standalone hygiene change and does not depend on the three plan amendments.
 
+## Phase 40-B.1 Gate 2 — Abstention Gate Design (2026-12-01)
 
-
-
-
-
+- **Mode: threshold+LLM.** Threshold-only mathematically eliminated on the 33-legitimate-negative calibration set (post-audit, abstention-calibration-v3.1.0-2026-11-30.json): no topCosine threshold satisfies 80% negative abstention AND ≤5% false abstention simultaneously. Best achievable at 0.69: 29/33 (87.9%) negative abstain with 34/249 (13.7%) false abstain. Best achievable at 0.67: 21/33 (63.6%) negative abstain with 13/249 (5.2%) false abstain. No threshold on the overlap zone [0.620, 0.774] achieves both.
+- **Signal: topCosine** (= topRelevance for dense-only). Maps directly to the `similarity` field that `MIN_SIMILARITY` already filters on. Chosen over `top3MeanCosine` (83.7% ambiguous zone vs 87.9%) for simplicity — the 4.2 pp improvement doesn't justify a second code path in `retrieval.ts`.
+- **Threshold (pre-filter): 0.60** (current MIN_SIMILARITY, unchanged). Role: reject obvious out-of-corpus before the LLM call. From the post-audit calibration: 0.60 filters 6/33 negatives (18.2%) with 0/249 positives sacrificed. Raising to 0.64 would halve LLM traffic (~15 additional negatives filtered) but silently rejects 4 positives (1.6%) — customer-hostile; rejected.
+- **Targets (threshold+LLM):** ≥80% negative abstention (≥27/33), ≤5% false abstention (≤12/249), ≤400ms average LLM-gate latency, ≤600ms ceiling.
+- **Kill criteria at Gate 4:** <60% negative abstention (<20/33) OR >10% false abstention (>24/249) → abandon the gate; pivot to pre-retrieval query classifier (see below).
+- **Dataset corrections applied:** Post-audit 2 negatives removed from the original 35: `absent-transfer-store-credit` (0.8433) and `absent-prepaid-visa-giftcard` (0.6698) — both answered directly by chunks added in Phase 37b corpus expansion. The 33 remaining negatives were audited against the current 516-chunk corpus and classified LEGITIMATE_NEGATIVE with 0 scope-mismatch and 0 uncertain. Pre-audit artifact cited "max negative (0.8433) > max positive (0.8277)" — this was an artifact of the mislabeled entry; post-audit max negative (0.7743) < max positive (0.828). Distribution overlap through the middle remains: P50 negative (0.635) > min positive (0.620).
+- **Known limitations:** (a) 33 negatives is a small sample; a threshold or LLM prompt tuned to reject 30/33 may perform differently on a fresh 33; (b) 88% ambiguous zone means the LLM prompt wording is the dominant factor — Gate 3 prompt design and review are load-bearing; (c) LLM-gate performance against the 33 audited negatives is the acceptance test at Gate 4, not a target the prompt should be designed to exactly hit.
+- **Plan B if Gate 4 fails:** pre-retrieval query classifier (LLM classifies in-scope/out-of-scope from query alone, before retrieval) — +50ms latency vs +200ms for post-retrieval gate; decoupled from retrieval quality; would need its own calibration.
 
