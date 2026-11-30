@@ -34,6 +34,8 @@
 - [x] 29 PDF RAG Pipeline & Scale Hardening — Scale hardening (concurrency, dry-run, RSS tracking, embed counter, page_number migration), hybrid RAG retrieval, 42P01 legacy fallback guard, retry logging verification, latency budget revision (p95 <2,000ms), and production deployment reconciliation. Phase D operator-ready.
 - [ ] 39+ Integration Test WAN Isolation — Region-aware test timeouts or test-side batching for `parent-graph-*.integration.test.ts` when executed in parallel from high-latency regions against remote `TEST_DATABASE_URL`.
 - [x] 39+ Specialist-Scope Expansion — Map `orders/exchanges` -> `returns`, `orders/cancellations` -> `order_tracking`, `payments/disputes` -> `refund`, `payments/methods` -> `payment`, `account/privacy` / `account/data_deletion` / `account/notifications` -> `account_access` (requires OPEN-DECISIONS entry; activates 15 dormant docs).
+- [x] 40-B.0 Dense-Only Retrieval Default — COMPLETE on branch `phase/40b-abstention`. `RETRIEVAL_HYBRID_ENABLED` env flag added (default `false`); `retrieveKnowledge` routes to `searchDenseScoped` by default; `searchHybridScopedCTE` preserved behind flag.
+- [ ] 40-B Production Abstention Gate — 40-B.1 (abstention calibration) requires Gate 1 approval of the 40-B plan with three amendments (directional tolerance in 40-B.0 acceptance; ambiguous_zone_size reporting in 40-B.1; abstention-prompt.txt as Gate 3 deliverable). Owner approval pending.
 
 
 Explicitly out of core scope: parallel safety fanout (optional post-core), production alerting, Lyft-style config-driven self-serve agent registration.

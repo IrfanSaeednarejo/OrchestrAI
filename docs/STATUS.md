@@ -1,6 +1,6 @@
 # STATUS (update at the end of every step/phase)
 
-Last verified suite figure reported: Server 772 passing (21 skipped), Client 150/150 passing (922 total passing). Server baseline test count: 647. Client baseline test count: 144.
+Last verified suite figure reported: Server 780 passing (21 skipped), Client 150/150 passing (930 total passing). Server baseline test count: 647. Client baseline test count: 144.
 
 ## Phase state
 - Phases 1-23: COMPLETE and signed off.
@@ -33,6 +33,12 @@ Last verified suite figure reported: Server 772 passing (21 skipped), Client 150
   - Gate 4 alignment check (`eval/alignment-check-v3.1.0.json`): `X1 = 33/43`, `X3 = 9/43`, `X20 = 1/43`, `Xmiss = 0/43` (10/43 non-top-1 picks verify labeler independence).
   - `v3.1.0` retrieval eval (`benchmarks/results/retrieval-eval-v3.1.0-summary.md`, 263 cached queries, 0 API calls): **Scoped Hit@3 = 92.8%** (`231/249`, +8.84 pp from `83.9%`), **Scoped Hit@1 = 60.6%** (`151/249`, +26.10 pp from `34.5%`), **Scoped MRR = 0.750** (+0.188); **Unscoped Hit@3 = 82.7%** (`206/249`, +17.67 pp from `65.1%`), **Unscoped Hit@1 = 50.6%** (+21.69 pp), **Unscoped MRR = 0.649** (+0.204); Rule A negatives abstention = **100.0%** (`14/14`); 23/23 predicted `FAIL→PASS` flipped; 1 known regression (`s-notifications-002-p2`).
   - Gate 6 ablation (`benchmarks/results/retrieval-ablation-v3.1.0-2026-11-28.json`): **Null result confirmed** (Outcome A) — Dense-only (`93.2%` hit@3, `61.5%` hit@1, `0.757` MRR) ≥ Hybrid RRF (`92.8%` hit@3, `60.6%` hit@1, `0.750` MRR) by `+0.4 pp`, Sparse-only `6.8%`, `ef_search` (`40/100/200`) and RRF `k` (`30/60/100`) flat at `92.8%`.
+- Phase 40-B.0 (Dense-Only Retrieval Default): COMPLETE on branch `phase/40b-abstention`.
+  - `RETRIEVAL_HYBRID_ENABLED` env flag added (default `false`); `retrieveKnowledge` routes to `searchDenseScoped` by default, `searchHybridScopedCTE` preserved behind flag.
+  - 8 new tests added: 3 config (default true/false parsing), 4 dispatch (explicit dense/hybrid/per-call-overrides-config/config-fallback), 1 scoped-retrieval flag pass-through. Server suite: 772 -> 780.
+  - Eval parity v3.1.0 unchanged: scoped hit@3 231/249 (92.77%), hit@1 151/249 (60.64%), MRR 0.750; unscoped hit@3 206/249 (82.73%), hit@1 126/249 (50.60%), MRR 0.649. Confirms repository layer untouched.
+  - Ablation v3.1.0 re-run: dense-only 93.17% hit@3 (232/249) >= hybrid 92.77% (231/249) scoped; 83.53% >= 82.73% unscoped. Dense >= hybrid premise confirmed.
+  - Known flake: `parent-graph-cross-domain.integration.test.ts` Scenario 6 can time out at 60s under full-suite parallel execution; passes in isolation at ~28s. WAN variance, not regression. Documented in commit message.
 - Phase 39 (Specialist-Scope Expansion — OD-39): COMPLETE on branch `phase/39-specialist-scope`.
   - Expanded `KnowledgeScope` in `server/src/knowledge/specialist-scope.ts` to `{ domain, topics: readonly string[] } | null` and updated `searchKnowledgeForSpecialist` in `server/src/knowledge/scoped-retrieval.ts` to pass `topics: [...scope.topics]`, activating all 12 corpus topics across the 5 RAG-enabled specialists while keeping `profile` and `general_assistant` at `null`.
   - Verified `npm run lint` (0 errors), `npm run typecheck` (0 errors), `specialist-scope.test.ts` (10/10), `scoped-retrieval.test.ts` (11/11), and full server suite (`86 passed | 2 skipped` parallel + `parent-graph-cross-domain` 14/14 and `parent-graph-account` 5/5 sequentially = `772 passing | 21 skipped`).
