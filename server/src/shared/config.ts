@@ -31,6 +31,10 @@ export const envSchema = z
     RESEND_API_KEY: z.string().min(1).default('re_placeholder_for_tests'),
     EMAIL_FROM: z.string().default('OrchestrAI Support <onboarding@resend.dev>'),
     EMAIL_DRY_RUN: z.enum(['true', 'false']).optional(),
+    RETRIEVAL_HYBRID_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
   })
   .transform((data) => ({
     ...data,
@@ -125,6 +129,9 @@ export const config = Object.freeze({
     apiKey: envVars.RESEND_API_KEY,
     from: envVars.EMAIL_FROM,
     dryRun: envVars.EMAIL_DRY_RUN,
+  },
+  retrieval: {
+    hybridEnabled: envVars.RETRIEVAL_HYBRID_ENABLED,
   },
 });
 

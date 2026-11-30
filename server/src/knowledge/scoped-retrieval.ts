@@ -2,6 +2,7 @@
 import { retrieveKnowledge, KnowledgeHit } from './retrieval.js';
 import { MIN_SIMILARITY } from '../tools/queries/knowledge.tools.js';
 import { getKnowledgeScope } from './specialist-scope.js';
+import { config } from '../shared/config.js';
 import { ToolResult } from '../tools/types.js';
 import type { SpecialistId } from '../tools/permissions.js';
 
@@ -30,5 +31,6 @@ export async function searchKnowledgeForSpecialist(
     topics: [...scope.topics],
     topK: input.topK ?? 3,
     minSimilarity: MIN_SIMILARITY,
+    hybridEnabled: config.retrieval.hybridEnabled,
   });
 }

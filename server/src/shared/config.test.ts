@@ -234,4 +234,37 @@ describe('Config Loader', () => {
       }
     });
   });
+
+  describe('Phase 40-B.0 — retrieval.hybridEnabled', () => {
+    const requiredBaseEnv = {
+      POSTGRES_USER: 'test_user',
+      POSTGRES_PASSWORD: 'test_password',
+      POSTGRES_DB: 'test_db',
+      POSTGRES_PORT: 5432,
+      REDIS_PORT: 6379,
+      GEMINI_API_KEY: 'test-key',
+    };
+
+    it('defaults to false when RETRIEVAL_HYBRID_ENABLED is unset', () => {
+      expect(config.retrieval.hybridEnabled).toBe(false);
+      const parsed = envSchema.parse(requiredBaseEnv);
+      expect(parsed.RETRIEVAL_HYBRID_ENABLED).toBe(false);
+    });
+
+    it('parses RETRIEVAL_HYBRID_ENABLED=true to boolean true', () => {
+      const parsed = envSchema.parse({
+        ...requiredBaseEnv,
+        RETRIEVAL_HYBRID_ENABLED: 'true',
+      });
+      expect(parsed.RETRIEVAL_HYBRID_ENABLED).toBe(true);
+    });
+
+    it('parses RETRIEVAL_HYBRID_ENABLED=false to boolean false', () => {
+      const parsed = envSchema.parse({
+        ...requiredBaseEnv,
+        RETRIEVAL_HYBRID_ENABLED: 'false',
+      });
+      expect(parsed.RETRIEVAL_HYBRID_ENABLED).toBe(false);
+    });
+  });
 });

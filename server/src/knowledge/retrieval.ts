@@ -6,9 +6,11 @@
 import { z } from 'zod';
 import { embedQuery } from './embeddings-client.js';
 import {
+  searchDenseScoped,
   searchHybridScopedCTE,
   searchKnowledgeByEmbedding,
 } from '../persistence/repositories/knowledge.repository.js';
+import { config } from '../shared/config.js';
 import { ToolResult } from '../tools/types.js';
 import { logRetrievalExecutionSafely } from '../persistence/repositories/orchestration.repository.js';
 import { getTurnContext, recordExecutedTool } from '../shared/turn-context.js';
@@ -20,6 +22,7 @@ export const retrieveKnowledgeSchema = z.object({
   topK: z.number().int().min(1).max(5).default(3),
   minSimilarity: z.number().min(-1).max(1).optional(),
   topics: z.array(z.string().min(1)).min(1).optional(),
+  hybridEnabled: z.boolean().optional(),
   conversationId: z.string().uuid().optional(),
   agentExecutionId: z.string().uuid().optional(),
 });
@@ -47,6 +50,7 @@ export async function retrieveKnowledge(rawInput: unknown): Promise<ToolResult<K
   }
 
   const { query, domains, topK, minSimilarity, topics } = parsed.data;
+  const hybridEnabled = parsed.data.hybridEnabled ?? config.retrieval.hybridEnabled;
   const domain = domains[0];
   if (!domain) {
     return {
@@ -77,25 +81,51 @@ export async function retrieveKnowledge(rawInput: unknown): Promise<ToolResult<K
     let hits: KnowledgeHit[] = [];
 
     if (topic) {
-      // Phase 36 Step 4 (Layer B): Single-CTE hybrid retrieval (Dense + Sparse + RRF in 1 round-trip)
-      const cteRows = await searchHybridScopedCTE(queryEmbedding, query, domain, topic, topK);
+      if (hybridEnabled) {
+        // Phase 36 Step 4 (Layer B): Single-CTE hybrid retrieval (Dense + Sparse + RRF in 1 round-trip)
+        const cteRows = await searchHybridScopedCTE(queryEmbedding, query, domain, topic, topK);
 
-      if (cteRows.length > 0) {
-        hits = cteRows.map((r) => {
-          const sim = r.distance !== undefined ? 1 - r.distance : r.rrfScore;
-          return {
-            id: r.id,
-            domain: r.domain,
-            documentType: 'policy',
-            topic: r.topic,
-            sectionPath: r.sectionPath,
-            version: r.version,
-            effectiveDate: r.effectiveDate,
-            content: r.content,
-            similarity: sim,
-            relevanceScore: r.rrfScore,
-          };
-        });
+        if (cteRows.length > 0) {
+          hits = cteRows.map((r) => {
+            const sim = r.distance !== undefined ? 1 - r.distance : r.rrfScore;
+            return {
+              id: r.id,
+              domain: r.domain,
+              documentType: 'policy',
+              topic: r.topic,
+              sectionPath: r.sectionPath,
+              version: r.version,
+              effectiveDate: r.effectiveDate,
+              content: r.content,
+              similarity: sim,
+              relevanceScore: r.rrfScore,
+            };
+          });
+        }
+      } else {
+        // Phase 40-B.0: Dense-only scoped retrieval (default)
+        const denseRows = await searchDenseScoped(queryEmbedding, domain, topic, topK);
+
+        if (denseRows.length > 0) {
+          // searchDenseScoped LIMITs to topK * 3 candidates; trim to topK here.
+          hits = denseRows.slice(0, topK).map((r) => {
+            // `distance` is always selected by searchDenseScoped (knowledge.repository.ts:84-109);
+            // the `?: number` on the shared row type is pollution from searchSparseScoped.
+            const sim = 1 - (r.distance as number);
+            return {
+              id: r.id,
+              domain: r.domain,
+              documentType: 'policy',
+              topic: r.topic,
+              sectionPath: r.sectionPath,
+              version: r.version,
+              effectiveDate: r.effectiveDate,
+              content: r.content,
+              similarity: sim,
+              relevanceScore: sim,
+            };
+          });
+        }
       }
     }
 

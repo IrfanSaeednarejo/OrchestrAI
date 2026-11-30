@@ -353,6 +353,14 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Phase 37c.2 Re-Ingest (Metadata-Only Frozen Version Bump)**: The 12 frozen PDFs received a metadata-only patch version bump (`1.0.0 → 1.0.1` on the 7 v1.0.0 docs; `2.0.0 → 2.0.1` on the 5 v2.0.0 docs) in markdown frontmatter + PDF XMP stream via `inject-pdf-xmp.ts` (without regenerating PDFs) to bypass the hash-skip in `findActiveDocVersionByHash` and force re-chunking with the fixed splitter. Body text, section boundaries, and `chunk_key` positions are unchanged. Frozen text rule preserved: markdown body content untouched; only the `version:` frontmatter field and PDF XMP stream changed. Verified via body-text diff (0 PDF body changes; only the +843 chars recovered in the 6 truncated chunks vs prior active DB chunks). The 96 seed resolutions against `(doc_id, chunk_key)` are unaffected.
 - **OD-39 (Multi-Topic Specialist Knowledge Scope Expansion — Phase 39)**: Expanded `KnowledgeScope` in `server/src/knowledge/specialist-scope.ts` from `{ domain, topic }` to `{ domain, topics: readonly string[] } | null`, mapping `order_tracking` → `['shipping', 'cancellations']`, `returns` → `['returns', 'exchanges']`, `payment` → `['payments', 'methods']`, `refund` → `['refunds', 'disputes']`, and `account_access` → `['account_security', 'privacy', 'data_deletion', 'notifications']`, while keeping `profile` and `general_assistant` at `null`. Activates all 12 corpus topics (42 docs / 516 chunks) with zero cross-domain leakage.
 
+## Retrieval Default (Phase 40-B.0) — 2026-11-29
+- Production default = dense-only (`retrieval.hybridEnabled = false`).
+- Hybrid RRF preserved behind env flag `RETRIEVAL_HYBRID_ENABLED` (default false).
+- Justification: Phase 40-A Gate 6 ablation at v3.1.0 / 516 chunks shows dense-only ≥ hybrid RRF by 0.4pp scoped (93.17% vs 92.77%) and 0.8pp unscoped (83.53% vs 82.73%), with zero tuning sensitivity across ef_search (40/100/200) and RRF k (30/60/100).
+- Reversal requires new ablation evidence at corpus scale ≥ current. Do not re-enable silently.
+- Field semantics: `relevanceScore` = `1 - distance` in dense path, `rrfScore` in hybrid path. `similarity` = `1 - distance` in both. No downstream consumer thresholds on `relevanceScore` today; any future consumer must threshold on `similarity` for cross-mode comparability.
+- Sequencing note: 40-B.0 (hybrid flag off) was executed and verified before Gate 1 of the 40-B plan was approved. Gate 1 governs 40-B.1–B.5 (abstention gate) only. 40-B.0 is a standalone hygiene change and does not depend on the three plan amendments.
+
 
 
 

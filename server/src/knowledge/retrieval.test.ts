@@ -310,3 +310,141 @@ describe('retrieveKnowledge', () => {
     spy.mockRestore();
   });
 });
+
+describe('Phase 40-B.0 — retrieveKnowledge path dispatch', () => {
+  const fakeDenseRow = {
+    id: '00000000-0000-0000-0000-000000000001',
+    versionId: '00000000-0000-0000-0000-000000000002',
+    domain: 'orders' as const,
+    topic: 'shipping',
+    sectionPath: 'Shipping Policy',
+    version: '1.0.0',
+    effectiveDate: new Date('2026-01-01T00:00:00Z'),
+    content: 'Standard shipping takes 3-5 business days.',
+    distance: 0.1,
+  };
+
+  const fakeHybridRow = {
+    id: '00000000-0000-0000-0000-000000000001',
+    versionId: '00000000-0000-0000-0000-000000000002',
+    domain: 'orders' as const,
+    topic: 'shipping',
+    sectionPath: 'Shipping Policy',
+    version: '1.0.0',
+    effectiveDate: new Date('2026-01-01T00:00:00Z'),
+    content: 'Standard shipping takes 3-5 business days.',
+    distance: 0.1,
+    rrfScore: 0.5,
+    denseRank: 1,
+    sparseRank: 1,
+  };
+
+  it('dispatches to searchDenseScoped when hybridEnabled = false explicitly', async () => {
+    mockedEmbedQuery.mockResolvedValueOnce(unitVec(0));
+    const knowledgeRepo = await import('../persistence/repositories/knowledge.repository.js');
+    const orchRepo = await import('../persistence/repositories/orchestration.repository.js');
+    const denseSpy = vi.spyOn(knowledgeRepo, 'searchDenseScoped').mockResolvedValueOnce([fakeDenseRow]);
+    const hybridSpy = vi.spyOn(knowledgeRepo, 'searchHybridScopedCTE').mockResolvedValueOnce([fakeHybridRow]);
+    const logSpy = vi.spyOn(orchRepo, 'logRetrievalExecutionSafely').mockResolvedValue(undefined);
+
+    const result = await retrieveKnowledge({
+      query: 'test',
+      domains: ['orders'],
+      topics: ['shipping'],
+      hybridEnabled: false,
+    });
+
+    expect(result.success).toBe(true);
+    expect(denseSpy).toHaveBeenCalledTimes(1);
+    expect(hybridSpy).not.toHaveBeenCalled();
+
+    denseSpy.mockRestore();
+    hybridSpy.mockRestore();
+    logSpy.mockRestore();
+  });
+
+  it('dispatches to searchHybridScopedCTE when hybridEnabled = true explicitly', async () => {
+    mockedEmbedQuery.mockResolvedValueOnce(unitVec(0));
+    const knowledgeRepo = await import('../persistence/repositories/knowledge.repository.js');
+    const orchRepo = await import('../persistence/repositories/orchestration.repository.js');
+    const denseSpy = vi.spyOn(knowledgeRepo, 'searchDenseScoped').mockResolvedValueOnce([fakeDenseRow]);
+    const hybridSpy = vi.spyOn(knowledgeRepo, 'searchHybridScopedCTE').mockResolvedValueOnce([fakeHybridRow]);
+    const logSpy = vi.spyOn(orchRepo, 'logRetrievalExecutionSafely').mockResolvedValue(undefined);
+
+    const result = await retrieveKnowledge({
+      query: 'test',
+      domains: ['orders'],
+      topics: ['shipping'],
+      hybridEnabled: true,
+    });
+
+    expect(result.success).toBe(true);
+    expect(hybridSpy).toHaveBeenCalledTimes(1);
+    expect(denseSpy).not.toHaveBeenCalled();
+
+    denseSpy.mockRestore();
+    hybridSpy.mockRestore();
+    logSpy.mockRestore();
+  });
+
+  it('falls back to config.retrieval.hybridEnabled when not passed', async () => {
+    mockedEmbedQuery.mockResolvedValueOnce(unitVec(0));
+    const { config } = await import('../shared/config.js');
+    const prev = config.retrieval.hybridEnabled;
+    config.retrieval.hybridEnabled = false;
+
+    const knowledgeRepo = await import('../persistence/repositories/knowledge.repository.js');
+    const orchRepo = await import('../persistence/repositories/orchestration.repository.js');
+    const denseSpy = vi.spyOn(knowledgeRepo, 'searchDenseScoped').mockResolvedValueOnce([fakeDenseRow]);
+    const hybridSpy = vi.spyOn(knowledgeRepo, 'searchHybridScopedCTE').mockResolvedValueOnce([fakeHybridRow]);
+    const logSpy = vi.spyOn(orchRepo, 'logRetrievalExecutionSafely').mockResolvedValue(undefined);
+
+    try {
+      const result = await retrieveKnowledge({
+        query: 'test',
+        domains: ['orders'],
+        topics: ['shipping'],
+      });
+
+      expect(result.success).toBe(true);
+      expect(denseSpy).toHaveBeenCalledTimes(1);
+      expect(hybridSpy).not.toHaveBeenCalled();
+    } finally {
+      config.retrieval.hybridEnabled = prev;
+      denseSpy.mockRestore();
+      hybridSpy.mockRestore();
+      logSpy.mockRestore();
+    }
+  });
+
+  it('per-call flag overrides config default', async () => {
+    mockedEmbedQuery.mockResolvedValueOnce(unitVec(0));
+    const { config } = await import('../shared/config.js');
+    const prev = config.retrieval.hybridEnabled;
+    config.retrieval.hybridEnabled = false;
+
+    const knowledgeRepo = await import('../persistence/repositories/knowledge.repository.js');
+    const orchRepo = await import('../persistence/repositories/orchestration.repository.js');
+    const denseSpy = vi.spyOn(knowledgeRepo, 'searchDenseScoped').mockResolvedValueOnce([fakeDenseRow]);
+    const hybridSpy = vi.spyOn(knowledgeRepo, 'searchHybridScopedCTE').mockResolvedValueOnce([fakeHybridRow]);
+    const logSpy = vi.spyOn(orchRepo, 'logRetrievalExecutionSafely').mockResolvedValue(undefined);
+
+    try {
+      const result = await retrieveKnowledge({
+        query: 'test',
+        domains: ['orders'],
+        topics: ['shipping'],
+        hybridEnabled: true,
+      });
+
+      expect(result.success).toBe(true);
+      expect(hybridSpy).toHaveBeenCalledTimes(1);
+      expect(denseSpy).not.toHaveBeenCalled();
+    } finally {
+      config.retrieval.hybridEnabled = prev;
+      denseSpy.mockRestore();
+      hybridSpy.mockRestore();
+      logSpy.mockRestore();
+    }
+  });
+});
