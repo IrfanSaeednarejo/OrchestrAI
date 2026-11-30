@@ -1,5 +1,7 @@
 # Phase 40-B — Production Abstention Gate & Hybrid Default-Off — PLAN (status: DRAFT)
 
+> **Amended 2026-11-30:** Three amendments applied per Gate 1 prep: (1) one-sided tolerance in 40-B.0 acceptance; (2) mandatory ambiguous_zone_size reporting in 40-B.1 calibration; (3) abstention-prompt.txt as Gate 3 deliverable with the 'one sentence inside a 700-char chunk' owner test. Pre-amendment content preserved in the pre-amendment draft.
+
 ## 1. Goal and how it fits the architecture
 
 Phase 40-B ships a production retrieval abstention gate and aligns production retrieval with our Phase 40-A ablation findings. First (`40-B.0`), we disable hybrid RRF by default behind a config flag (`retrieval.hybridEnabled = false`) because Phase 40-A Gate 6 proved dense-only matches or beats hybrid RRF (`93.2%` vs `92.8%` scoped, `83.5%` vs `82.7%` unscoped) with zero tuning sensitivity. Second (`40-B.1`–`40-B.5`), we calibrate score distributions on the shipping dense-only mode against `v3.1.0` (`249` answerables + `14` negatives) and implement a fail-safe abstention gate in `scoped-retrieval.ts` (`server/src/knowledge/abstention.ts`) that returns `ToolResult` with `error.code = 'NO_RELEVANT_KNOWLEDGE'` instead of passing low-confidence chunks to specialists—honoring the `AGENTS.md` rule *"Never answer policy questions from model memory when retrieval returns nothing."*
@@ -21,7 +23,7 @@ Phase 40-B ships a production retrieval abstention gate and aligns production re
 ## 3. Scope IN / Scope OUT
 
 ### Scope IN
-- **40-B.0:** Add `retrieval.hybridEnabled` (default `false`) to `server/src/shared/config.ts`; gate hybrid vs dense-only in `scoped-retrieval.ts` / `retrieval.ts`; verify `v3.1.0` eval + ablation parity (`≤ 0.5 pp`); record in `docs/DECISIONS.md`; commit before `40-B.1`.
+- **40-B.0:** Add `retrieval.hybridEnabled` (default `false`) to `server/src/shared/config.ts`; gate hybrid vs dense-only in `scoped-retrieval.ts` / `retrieval.ts`; verify `v3.1.0` eval + ablation parity (one-sided tolerances: `hit@3 >= 92.27%`, `hit@1 >= 60.14%`, `MRR >= 0.745`); record in `docs/DECISIONS.md`; commit before `40-B.1`.
 - **40-B.1:** Build `server/scripts/calibrate-abstention.ts` and measure positive (`n=249`) vs negative (`n=14`) score distributions (`RRF`, `cosine`, `top-3 mean RRF`) in shipping mode (dense-only).
 - **40-B.2:** Implement `server/src/knowledge/abstention.ts`, config in `server/src/shared/config.ts`, integration in `server/src/knowledge/scoped-retrieval.ts`, and unit tests in `server/src/knowledge/abstention.test.ts`.
 - **40-B.3:** Extend `server/scripts/run-retrieval-eval.ts` to report `abstention_rate_negatives`, `false_abstention_rate_positives`, and `ambiguous_zone_count`.
@@ -54,25 +56,43 @@ Phase 40-B ships a production retrieval abstention gate and aligns production re
 
 ### Step 40-B.0 — Hybrid Flag Off (Sub-task, prerequisite to 40-B.1)
 - **Files:** `server/src/shared/config.ts`, `server/src/knowledge/scoped-retrieval.ts` (and `retrieval.ts` if passing `hybridEnabled`), `docs/DECISIONS.md`.
-- **Action:** Add `retrieval: { hybridEnabled: boolean }` (default `false`); gate hybrid path on flag (dense-only when `false`, hybrid when `true`). Run `v3.1.0` eval + ablation (cache-warm, 0 API calls) to verify scoped & unscoped `hit@3`, `hit@1`, `MRR` are `>= hybrid - 0.5 pp` (dense being better is expected per Phase 40-A Gate 6). Add locked entry to `docs/DECISIONS.md`.
+- **Action:** Add `retrieval: { hybridEnabled: boolean }` (default `false`); gate hybrid path on flag (dense-only when `false`, hybrid when `true`). Run `v3.1.0` eval + ablation (cache-warm, 0 API calls) to verify scoped & unscoped metrics meet the one-sided tolerances:
+  - `hit@3(dense) >= hit@3(hybrid) - 0.50 pp` (i.e. >= 92.27%)
+  - `hit@1(dense) >= hit@1(hybrid) - 0.50 pp` (i.e. >= 60.14%)
+  - `MRR(dense)   >= MRR(hybrid)   - 0.005`   (i.e. >= 0.745)
+  - Direction: dense is EXPECTED to be higher than hybrid per the Phase 40-A Gate 6 ablation (+0.4 pp scoped, +0.8 pp unscoped). The tolerance is one-sided; a lower bound protects against regression, an upper bound would incorrectly flag the good case as failure.
+  Add locked entry to `docs/DECISIONS.md`.
 - **Commit:** `"phase 40b: disable hybrid RRF by default (ablation shows no benefit)"`.
 - **Stop:** Owner reviews metric verification before starting `40-B.1`.
 
 ### Step 40-B.1 — Calibration Measurement (**GATE 2**)
 - **Files:** NEW `server/scripts/calibrate-abstention.ts`.
-- **Action:** Run cache-warm retrieval (`0` API calls) in shipping mode (dense-only) over all `249` answerables + `14` negatives from `v3.1.0`. Record top-1 RRF, top-1 cosine similarity, top-3 mean RRF. Report min/P10/P25/median/P75/P90/P95/max for both populations, overlap zone, candidate threshold table (`false_abstention_rate` vs `abstention_rate`), optimal threshold (`>= 80%` negative abstention, min false abstention), separability verdict (`single-threshold separable` vs `distributions overlap`), and **`ambiguous_zone_size: N queries of 263 = X%`** (count of positives + negatives with top-1 score in `[lowThreshold, highThreshold)`).
-- **Flag:** If `X > 15%`, flag explicitly in the Gate 2 report so owner decides whether to accept the latency tax, move to single-threshold, or widen tolerance.
+- **Action:** Run cache-warm retrieval (`0` API calls) in shipping mode (dense-only) over all `249` answerables + `14` negatives from `v3.1.0`. Record top-1 RRF, top-1 cosine similarity, top-3 mean RRF. Report min/P10/P25/median/P75/P90/P95/max for both populations, overlap zone, candidate threshold table (`false_abstention_rate` vs `abstention_rate`), optimal threshold (`>= 80%` negative abstention, min false abstention), separability verdict (`single-threshold separable` vs `distributions overlap`).
+- **Mandatory calibration output — `ambiguous_zone_size`:** The calibration script MUST include the following line in its output:
+  ```
+  ambiguous_zone_size: { count: N, pct: X% }
+  ```
+  where `N` and `X` are computed over the `263` total queries (`249` positives + `14` negatives) as the count and percentage whose top-hit similarity falls in the overlap zone between the positives and negatives distributions.
+- **Flag rule (verbatim):** "If `ambiguous_zone_size.pct > 15%`, flag explicitly as `'LLM gate required'` in the calibration output and record the implication (latency tax on >15% of queries) in the Gate 2 decision memo. Without this number, the Gate 2 mode choice (threshold-only vs threshold+LLM) is a vibe, not a decision."
 - **GATE 2 STOP:** Owner reviews calibration distribution, separability verdict, and `ambiguous_zone_size` (do not proceed without this number); selects signal (`rrf` / `cosine` / both), threshold value(s), and mode (`threshold` vs `threshold+llm`).
 
 ### Step 40-B.2 — Gate Design & Implementation (**GATE 3**)
 - **Files:** NEW `server/src/knowledge/abstention-prompt.txt`, NEW `server/src/knowledge/abstention.ts`, MODIFIED `server/src/knowledge/scoped-retrieval.ts`, MODIFIED `server/src/shared/config.ts`, NEW `server/src/knowledge/abstention.test.ts`.
 - **Action:**
-  - Create `server/src/knowledge/abstention-prompt.txt` containing:
-    - `"Answer YES only if the passages contain enough information to fully answer the query"`
-    - `"Answer NO if passages are topically related but do not contain the specific answer"`
-    - `"Do not use prior knowledge. Answer only from the passages."`
-    - `"Respond with only YES or NO"`
-    - One `YES` example and one `NO` example.
+
+  #### 40-B.2.0 — Create `server/src/knowledge/abstention-prompt.txt` (Gate 3 pre-requisite — BEFORE any code)
+
+  Create `server/src/knowledge/abstention-prompt.txt` and present it to the owner at Gate 3 BEFORE implementing `abstention.ts`. The prompt must contain, verbatim:
+
+  - (i)   "Answer YES only if the passages contain enough information to fully answer the query."
+  - (ii)  "Answer NO if passages are topically related but do not contain the specific answer."
+  - (iii) "Do not use prior knowledge. Answer only from the passages."
+  - (iv)  "Respond with only YES or NO."
+  - (v)   One YES example (short query whose answer is one specific sentence inside a longer passage) and one NO example (topically adjacent but no specific answer).
+
+  **Owner review test:** "Owner applies the 'one sentence inside a 700-char chunk' test at Gate 3: if the owner judges the prompt would cause an LLM to answer NO to a query whose answer is one specific sentence inside an otherwise adjacent passage, the prompt must be revised before any code is written. The prompt IS the gate; it is not an implementation detail."
+
+  #### 40-B.2.1 — Implement abstention gate
   - Add `abstention` config block (`enabled`, `mode`, `thresholdSignal`, `thresholdValue`, `lowThreshold`, `highThreshold`).
   - Implement `evaluateAbstention(hits, query, config)` returning `{ abstain: boolean, reason: string, code: 'NO_RELEVANT_KNOWLEDGE' }`.
   - If `mode === 'threshold+llm'` and score ∈ `[lowThreshold, highThreshold)`: call Gemini via existing LLM client using `abstention-prompt.txt` (`10s` timeout, `1` retry); fail-safe to `abstain: true` on error/timeout.
@@ -120,7 +140,11 @@ Phase 40-B ships a production retrieval abstention gate and aligns production re
 
 - `npm run lint` and `npm run typecheck` pass with `0` errors.
 - `npm test` passes with test count strictly above Phase 40-A baseline (`772` server + `150` client).
-- `40-B.0`: Dense-only `v3.1.0` `hit@3`, `hit@1`, `MRR` must be `>= hybrid - 0.5 pp` (dense can be up to `0.5 pp` worse than hybrid; if dense is better, that is expected per Phase 40-A Gate 6).
+- `40-B.0`: Dense-only `v3.1.0` metrics must meet the one-sided tolerances:
+  - `hit@3(dense) >= hit@3(hybrid) - 0.50 pp` (i.e. >= 92.27%)
+  - `hit@1(dense) >= hit@1(hybrid) - 0.50 pp` (i.e. >= 60.14%)
+  - `MRR(dense)   >= MRR(hybrid)   - 0.005`   (i.e. >= 0.745)
+  - Direction: dense is EXPECTED to be higher than hybrid per the Phase 40-A Gate 6 ablation (+0.4 pp scoped, +0.8 pp unscoped). The tolerance is one-sided; a lower bound protects against regression, an upper bound would incorrectly flag the good case as failure.
 - `40-B.4`: Scoped `hit@3` within `0.5 pp` of `92.8%`, `Negatives abstention >= 11/14 (80%+)`, `False-abstention positives <= 12/249 (<= 5%)`.
 
 ---
@@ -157,6 +181,7 @@ Phase 40-B ships a production retrieval abstention gate and aligns production re
 ## Approvals
 
 - [ ] **Gate 1 (Plan):** Pending owner approval (also requires `phase/40a-relabel` merged to `main` and tagged `phase-40a-done`).
+  - **Note:** 40-B.1 (abstention calibration) requires Gate 1 approval of this 40-B plan with three amendments (directional tolerance in 40-B.0 acceptance; ambiguous_zone_size reporting in 40-B.1; abstention-prompt.txt as Gate 3 deliverable). Owner approval pending.
 - [ ] **Gate 2 (Calibration):** Pending `40-B.1`.
 - [ ] **Gate 3 (Implementation & Tests):** Pending `40-B.2`.
 - [ ] **Gate 4 (Eval with Gate):** Pending `40-B.4`.
