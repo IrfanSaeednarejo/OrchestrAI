@@ -372,3 +372,22 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Known limitations:** (a) 33 negatives is a small sample; a threshold or LLM prompt tuned to reject 30/33 may perform differently on a fresh 33; (b) 88% ambiguous zone means the LLM prompt wording is the dominant factor — Gate 3 prompt design and review are load-bearing; (c) LLM-gate performance against the 33 audited negatives is the acceptance test at Gate 4, not a target the prompt should be designed to exactly hit.
 - **Plan B if Gate 4 fails:** pre-retrieval query classifier (LLM classifies in-scope/out-of-scope from query alone, before retrieval) — +50ms latency vs +200ms for post-retrieval gate; decoupled from retrieval quality; would need its own calibration.
 
+
+---
+
+## Phase 40-B.5 — Abstention Gate Shipped (2026-12-01)
+
+- **Gate 4 result:** PASS_WITH_CAVEAT. Owner declined 40-B.4 prompt iteration after reviewing the false-abstention distribution. The 40-B.4 iteration option is preserved for Phase 40-C if production evidence justifies it.
+- **Negatives abstained:** 32/33 (96.97%) — target ≥80% exceeded by 17 pp.
+- **False-abstention (strict):** 17/249 (6.83%) — above 5% target, below 10% kill. Of the 17: 10 had hitAt3=true (genuine gate failures; 4.02% against answerable-and-correctly-retrieved queries) and 7 had hitAt3=false (retrieval failures that the gate correctly declined — these are wins for the gate, not failures; no prompt iteration could fix them because the retrieval layer already failed to surface the gold chunk).
+- **Answerability-aware false-abstention:** 10/249 = 4.02% — under 5% target.
+- **Latency:** p50 739ms, p95 1187ms, max 3301ms (measured from Pakistan → Google). Production Railway us-east4 → Gemini is expected to be 3–6× faster based on Phase 36's 21ms vs 253ms Railway-vs-Pakistan retrieval ratio, but this is extrapolation — actual production latency is unmeasured. Phase 40-C scope.
+- **The gate's value:** pre-gate, the 33 audit-verified out-of-scope queries would have returned topically-adjacent chunks and been confabulated by specialists. Post-gate, 32/33 correctly return "no grounded knowledge" and 1/33 leaks (absent-layaway-plan at 0.6158). This is the phase's primary achievement.
+- **40-B.4 decision — SHIPPED AS-IS:** Owner reviewed the 17 false-abstentions and concluded: (a) the 10 hitAt3=true cases cluster in multi-condition, casual-phrasing, and notifications-topic queries; (b) a single Rule-2 extension could target them but with material risk of leaking 2–4 negatives, trading ~2 pp on the customer metric for ~4 pp regression on the safety metric; (c) the prompt was already refined once (Gate 3) and is at a local optimum without a fresh negative sample. Iteration declined; documented for Phase 40-C.
+- **Known limitations logged:**
+  - absent-layaway-plan (0.6158) — sole leak; BNPL passages adjacent to layaway. Logged for Phase 40-C if a fresh negative set is created.
+  - Latency — 739ms p50 exceeds Gate 2 target (400ms). Phase 40-C scope: measure production latency, evaluate pre-retrieval classifier as cheaper alternative (~+50ms vs +740ms), or stream response concurrent with gate.
+  - Prompt iteration caution — if Gate 4 numbers regress in production, diagnostic patterns are: multi-condition ("X after Y"), casual phrasing, and notifications-topic queries.
+- **Follow-ups carried in OPEN-DECISIONS.md:**
+  - Item 40 (P4): eval script measures hybrid, production measures dense.
+  - Item 41 (wiring-layer unit test coverage): the 10 tests in abstention.test.ts cover gradeAbstention (LLM wrapper) but not the wiring layer in scoped-retrieval.ts. Follow-up test file required: scoped-retrieval-with-gate.test.ts with gradeAbstention mocked at the module boundary, covering T3 (enabled: false bypass), T4 (empty data → NO_RETRIEVAL_HITS), T5 (below threshold → BELOW_PRE_FILTER_THRESHOLD), T6 (LLM called at threshold). Scheduled for Phase 40-C or Phase 41 pre-work.

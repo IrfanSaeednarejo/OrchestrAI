@@ -192,3 +192,8 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
 
 
 
+
+41. [OPEN] **Phase 40-B.3 — Wiring-layer unit test coverage**:
+    - **Discovered:** 2026-12-01, during Phase 40-B.3 code review.
+    - **Problem:** The 10 unit tests in `abstention.test.ts` cover `gradeAbstention` (LLM wrapper) exhaustively, but not the gate wiring in `searchKnowledgeForSpecialist` (`scoped-retrieval.ts`). Missing: T3 (`enabled: false` bypass), T4 (empty `data` → `NO_RETRIEVAL_HITS`), T5 (below threshold → `BELOW_PRE_FILTER_THRESHOLD`), T6 (LLM called at threshold).
+    - **Follow-up:** Add `scoped-retrieval-with-gate.test.ts` with `gradeAbstention` mocked at the module boundary. Not a Gate 4 blocker — the wiring is code-reviewed and indirectly tested via integration tests — but it should land before Gate 5 so future regressions in the wiring are caught.
