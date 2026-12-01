@@ -72,7 +72,7 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - OD-29a [RESOLVED 2026-11-20]: Legacy Fallback Error Guarding — Option B adopted: `retrieveKnowledge()` catches Postgres error `42P01` (`UNDEFINED_TABLE`) during legacy `knowledge_documents` fallback queries and returns `{ success: true, data: [] }` rather than throwing, ensuring safety when migration `0014_drop_knowledge_documents.sql` is applied.
     - OD-29b [RESOLVED 2026-11-20]: p95 Latency Budget Revision — Revised from `<1,000ms` to `<2,000ms`. Tail latency (>1,500ms) is attributable to Gemini `gemini-embedding-001` remote API response variance; local database query and RRF fusion latency remain steady at ~53ms and <1ms respectively.
     - OD-29c [RESOLVED 2026-11-20]: Legacy Fallback Degraded Semantics — Documented in `MIGRATION.md` and `DEPLOYMENT.md` that legacy `knowledge_documents.embedding` was populated using `text-embedding-004` (L2 norm ≈ 1.0), whereas active queries use `gemini-embedding-001` (L2 norm ≈ 0.57). Fallback provides degraded cross-space retrieval, not seamless safe fallback.
-    - OD-29d [DEFERRED POST-PHASE-C]: Golden Dataset v1.0.1 Alignment — `eval-q-06` targetSectionPath currently points to `"What is email verification and why is it required?"`, but actual top-1 semantic retrieval is `"How does the verification code process work?"`. Smoke tests assert actual top-1; golden dataset update deferred.
+    - OD-29d [RESOLVED-OBSOLETE 2026-12-02, Phase 40-C.5]: Golden Dataset v1.0.1 Alignment — `eval-q-06` in legacy `eval/knowledge-golden-dataset.json` (v1.0.1) pointed to `targetSectionPath: "What is email verification and why is it required?"`. Superseded by `eval/knowledge-golden-dataset.v3.1.0.json` (Phase 40-A), which evaluates against explicit `gold_chunk_ids` (`s-account-security-*`) rather than `targetSectionPath`.
     - OD-29e [RESOLVED 2026-11-20]: Legacy Retrieval Queries Dataset Companion — `eval/retrieval-queries.json` (30 queries) is retained as legacy artifact with companion `eval/retrieval-queries.README.md`; `eval/knowledge-golden-dataset.json` (6 queries) remains authoritative for CI.
 
     30. [RESOLVED 2026-11-20] Phase 29 Production Sign-Off Decisions (Phase D readiness):
@@ -159,11 +159,11 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
    - **OD-37c [RESOLVED 2026-11-25] Topic Naming Convention**:
      Use underscore naming (`account_security`, `data_deletion`) matching existing frontmatter and `specialist-scope.ts`.
 
-38. [OPEN] **OD-38: PDF-Parser Heading Heuristic False-Positives on Short Numeric Sentences**:
+38. [RESOLVED-ACCEPTED 2026-12-02, Phase 40-C.5] **OD-38: PDF-Parser Heading Heuristic False-Positives on Short Numeric Sentences**:
     - **Problem**: `pdf-parser.ts` heading-detection heuristics false-positive on short sentences starting with a number at a PDF line wrap.
     - **Symptom**: `orders-exchanges-instant-swap.pdf` split into 16 chunks when its markdown source had 15 sections, producing a 245-char chunk (`08`) and a corrupted `sectionPath` starting with `12.95 dollars...`.
     - **Mitigation (Phase 37)**: Mitigated in Phase 37c.2 by normalizing `"12.95 dollars"` to `"$12.95"` in `orders-exchanges-instant-swap.md`.
-    - **Root Fix (Phase 38+)**: Either tighten the heading regex (require sentence-case start + minimum length) or add a post-parse defensive guard in `ingest.ts` (if any chunk < 300 chars, HALT and report). Recommended: add the post-parse chunk-length check to `ingest.ts` as a defensive guard.
+    - **Disposition (Phase 40-C.5)**: Accepted as documented technical debt — mitigated by Phase 37c.2 normalization with no recurrence in the 42-doc corpus; root fix deferred unless a fresh corpus reveals recurrence. Not blocking any phase.
 
 39. [RESOLVED 2026-11-27] **OD-39: Multi-Topic Specialist Knowledge Scope Expansion (`specialist-scope.ts`)**:
     - **Problem**: `SPECIALIST_KNOWLEDGE_SCOPE` in `server/src/knowledge/specialist-scope.ts` currently maps each specialist to a single `{ domain, topic }`, leaving 7 of the 12 corpus topics (`orders/exchanges`, `orders/cancellations`, `payments/disputes`, `payments/methods`, `account/privacy`, `account/data_deletion`, `account/notifications` — 25 of 42 docs) unreachable at runtime.
@@ -179,7 +179,7 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **Tradeoffs**: `retrieveKnowledge` already accepts `topics: string[]`, so Option A requires only updating `specialist-scope.ts`, `scoped-retrieval.ts` (`topics: [...scope.topics]`), and unit/boundary tests (`specialist-scope.test.ts`, `scoped-retrieval.test.ts`). No schema, router, or specialist prompt changes required.
     - **Approval gate**: Awaiting explicit owner approval (`APPROVED: OD-39`) before modifying `specialist-scope.ts`.
 
-40. [OPEN] **P4: Eval Script Measures Hybrid; Production Measures Dense**:
+40. [RESOLVED-CITATION-CORRECTED 2026-12-02, Phase 40-C.5] **P4: Eval Script Measures Hybrid; Production Measures Dense**:
     - **Discovered:** 2026-11-30, during Phase 40-B.1 prerequisite P1 diagnostic.
     - **Problem:** `run-retrieval-eval.ts` calls `searchDenseScoped` AND `searchSparseScoped` in `Promise.all` (lines ~445–446), then `fuseRrf(dense, sparse, 60, 3)` (line ~463). It measures hybrid RRF, not dense-only. Production (post-40-B.0) runs `retrieveKnowledge` → dense-only. The eval's `92.77%` scoped `hit@3` was always hybrid; ablation Config A's `93.17%` is the first honest dense measurement at 516 chunks.
     - **Impact:** Gate 4 (abstention eval) as written would measure the gate over hybrid retrieval, not the production dense path the gate operates on. No immediate blocker for 40-B.1 calibration (which calls `retrieveKnowledge` directly per P2).
@@ -193,7 +193,7 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
 
 
 
-41. [OPEN] **Phase 40-B.3 — Wiring-layer unit test coverage**:
+41. [RESOLVED-40-C.3 2026-12-02] **Phase 40-B.3 — Wiring-layer unit test coverage**:
     - **Discovered:** 2026-12-01, during Phase 40-B.3 code review.
     - **Problem:** The 10 unit tests in `abstention.test.ts` cover `gradeAbstention` (LLM wrapper) exhaustively, but not the gate wiring in `searchKnowledgeForSpecialist` (`scoped-retrieval.ts`). Missing: T3 (`enabled: false` bypass), T4 (empty `data` → `NO_RETRIEVAL_HITS`), T5 (below threshold → `BELOW_PRE_FILTER_THRESHOLD`), T6 (LLM called at threshold).
-    - **Follow-up:** Add `scoped-retrieval-with-gate.test.ts` with `gradeAbstention` mocked at the module boundary. Not a Gate 4 blocker — the wiring is code-reviewed and indirectly tested via integration tests — but it should land before Gate 5 so future regressions in the wiring are caught.
+    - **Resolution:** Closed by Phase 40-C.3 (`server/src/knowledge/scoped-retrieval-with-gate.test.ts`, 9/9 passing, covering `T3`–`T11`).
