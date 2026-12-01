@@ -16,6 +16,7 @@ COPY src/ ./src/
 
 # Compile TypeScript to dist/
 RUN npm run build
+RUN cp src/knowledge/abstention-prompt.txt dist/knowledge/abstention-prompt.txt
 
 # ── Stage 2: Minimal Production Runtime ──────────────────────────────
 FROM node:20-alpine AS runner
