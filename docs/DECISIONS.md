@@ -356,7 +356,7 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 ## Retrieval Default (Phase 40-B.0) — 2026-11-29
 - Production default = dense-only (`retrieval.hybridEnabled = false`).
 - Hybrid RRF preserved behind env flag `RETRIEVAL_HYBRID_ENABLED` (default false).
-- Justification: Phase 40-A Gate 6 ablation at v3.1.0 / 516 chunks shows dense-only ≥ hybrid RRF by 0.4pp scoped (93.17% vs 92.77%) and 0.8pp unscoped (83.53% vs 82.73%), with zero tuning sensitivity across ef_search (40/100/200) and RRF k (30/60/100).
+- Justification: Phase 40-A Gate 6 ablation at v3.1.0 / 516 chunks shows dense-only ≥ hybrid RRF by 0.4pp scoped (93.17% vs 92.77%) and 0.8pp unscoped (83.53% vs 82.73%), with zero tuning sensitivity across ef_search (40/100/200) and RRF k (30/60/100). Note: the 92.77% quoted above is the eval-script (hybrid) measurement used as the ablation baseline; the production dense path measures 93.17% (ablation Config A). The eval script is not a production artifact.
 - Reversal requires new ablation evidence at corpus scale ≥ current. Do not re-enable silently.
 - Field semantics: `relevanceScore` = `1 - distance` in dense path, `rrfScore` in hybrid path. `similarity` = `1 - distance` in both. No downstream consumer thresholds on `relevanceScore` today; any future consumer must threshold on `similarity` for cross-mode comparability.
 - Sequencing note: 40-B.0 (hybrid flag off) was executed and verified before Gate 1 of the 40-B plan was approved. Gate 1 governs 40-B.1–B.5 (abstention gate) only. 40-B.0 is a standalone hygiene change and does not depend on the three plan amendments.
@@ -391,3 +391,14 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Follow-ups carried in OPEN-DECISIONS.md:**
   - Item 40 (P4): eval script measures hybrid, production measures dense.
   - Item 41 (wiring-layer unit test coverage): the 10 tests in abstention.test.ts cover gradeAbstention (LLM wrapper) but not the wiring layer in scoped-retrieval.ts. Follow-up test file required: scoped-retrieval-with-gate.test.ts with gradeAbstention mocked at the module boundary, covering T3 (enabled: false bypass), T4 (empty data → NO_RETRIEVAL_HITS), T5 (below threshold → BELOW_PRE_FILTER_THRESHOLD), T6 (LLM called at threshold). Scheduled for Phase 40-C or Phase 41 pre-work.
+
+---
+
+## Phase 40-C.5 — Abstention Follow-Ups Complete (2026-12-02)
+
+- **40-C.1 Production latency (Railway `us-east4` → Gemini, `N = 30`, `errorCount = 0`):** `p50 = 466.25ms`, `p95 = 888.3ms`, `min = 355.96ms`, `max = 939.73ms`, `mean = 509.5ms` (vs Pakistan `739ms` p50). Falls in `200–500ms` acceptable band per Gate 2 decision rule. Temporary diag route (`abstention-latency.ts`, `app.ts` mount) removed.
+- **40-C.2 Pre-retrieval classifier design (`docs/plans/phase-40c-pre-retrieval-classifier-evaluation.md`):** Recommendation = **keep the current post-retrieval gate**. The `~356ms` Railway → Gemini floor falsified earlier `~490ms` savings assumptions (`~0ms` net savings on the same model; `~21ms` DB savings on out-of-scope queries).
+- **40-C.3 Wiring-layer unit tests (`server/src/knowledge/scoped-retrieval-with-gate.test.ts`):** 9/9 passing (`T3`–`T11`), covering `enabled: false` bypass, `NO_RETRIEVAL_HITS`, `BELOW_PRE_FILTER_THRESHOLD`, `LLM_PASSED`, `LLM_ABSTAINED`, `LLM_ERROR_FALLBACK`, `LLM_ERROR_ABSTAIN`, error passthrough, and `scope === null`.
+- **40-C.4 `absent-layaway-plan` diagnostic:** Classified **`LEGITIMATE_HARD_NEGATIVE`** → left in `eval/absent-queries.json`. Top-3 `payments/methods` chunks (`378d1576` at `0.6158`, `4c1b78f6` at `0.6150`, `b177a4b8` at `0.6080`) cover Klarna/PayPal BNPL (shipped at confirmation) and none of the 12 corpus buckets mention layaway.
+- **40-C.5 `OPEN-DECISIONS.md` cleanup:** Items `38` (`[RESOLVED-ACCEPTED]`), `29d` (`[RESOLVED-OBSOLETE]`), `40` (`[RESOLVED-CITATION-CORRECTED]`), and `41` (`[RESOLVED-40-C.3]`) closed.
+- **Follow-up noted:** `src/api/stabilization.integration.test.ts` failed in `0.4` isolation run (Journey 1 hardcoded `45_000` timeout over WAN; Journey 2 `blockedBy: null` instead of `'VERIFICATION_FULL'`). Logged for `40-D` / stabilization follow-up.
