@@ -179,6 +179,21 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **Tradeoffs**: `retrieveKnowledge` already accepts `topics: string[]`, so Option A requires only updating `specialist-scope.ts`, `scoped-retrieval.ts` (`topics: [...scope.topics]`), and unit/boundary tests (`specialist-scope.test.ts`, `scoped-retrieval.test.ts`). No schema, router, or specialist prompt changes required.
     - **Approval gate**: Awaiting explicit owner approval (`APPROVED: OD-39`) before modifying `specialist-scope.ts`.
 
+40. [OPEN] **P4: Eval Script Measures Hybrid; Production Measures Dense**:
+    - **Discovered:** 2026-11-30, during Phase 40-B.1 prerequisite P1 diagnostic.
+    - **Problem:** `run-retrieval-eval.ts` calls `searchDenseScoped` AND `searchSparseScoped` in `Promise.all` (lines ~445–446), then `fuseRrf(dense, sparse, 60, 3)` (line ~463). It measures hybrid RRF, not dense-only. Production (post-40-B.0) runs `retrieveKnowledge` → dense-only. The eval's `92.77%` scoped `hit@3` was always hybrid; ablation Config A's `93.17%` is the first honest dense measurement at 516 chunks.
+    - **Impact:** Gate 4 (abstention eval) as written would measure the gate over hybrid retrieval, not the production dense path the gate operates on. No immediate blocker for 40-B.1 calibration (which calls `retrieveKnowledge` directly per P2).
+    - **Options for Gate 4 fix:**
+      - A: Rewrite `run-retrieval-eval.ts` to call `retrieveKnowledge`.
+      - B (recommended): Add `--mode dense|hybrid` flag; when `dense`, skip `searchSparseScoped` and `fuseRrf`. Mirrors `retrieveKnowledge` dispatch.
+      - C: New script `run-retrieval-eval-production.ts` that calls `retrieveKnowledge`.
+    - **Trigger to decide:** Before Gate 4. Not before Gate 2.
 
 
 
+
+
+41. [OPEN] **Phase 40-B.3 — Wiring-layer unit test coverage**:
+    - **Discovered:** 2026-12-01, during Phase 40-B.3 code review.
+    - **Problem:** The 10 unit tests in `abstention.test.ts` cover `gradeAbstention` (LLM wrapper) exhaustively, but not the gate wiring in `searchKnowledgeForSpecialist` (`scoped-retrieval.ts`). Missing: T3 (`enabled: false` bypass), T4 (empty `data` → `NO_RETRIEVAL_HITS`), T5 (below threshold → `BELOW_PRE_FILTER_THRESHOLD`), T6 (LLM called at threshold).
+    - **Follow-up:** Add `scoped-retrieval-with-gate.test.ts` with `gradeAbstention` mocked at the module boundary. Not a Gate 4 blocker — the wiring is code-reviewed and indirectly tested via integration tests — but it should land before Gate 5 so future regressions in the wiring are caught.

@@ -72,14 +72,128 @@
     "difficulty": "negative"
   },
   {
-    "id": "absent-transfer-store-credit",
-    "query": "Can I transfer my store credit balance to a friend's Northvale account?",
+    "id": "absent-referral-bonus",
+    "query": "Where do I find my friend referral link to earn credit for new signups?",
     "answerable": false,
     "difficulty": "negative"
   },
   {
-    "id": "absent-referral-bonus",
-    "query": "Where do I find my friend referral link to earn credit for new signups?",
+    "id": "absent-in-store-pets",
+    "query": "What is the pet policy for in-store visits with emotional support animals?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-layaway-plan",
+    "query": "Do you offer a layaway plan where I can reserve items and pay over time before shipping?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-cash-on-delivery",
+    "query": "Can I pay with cash on delivery when the courier drops off my package?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-money-order-check",
+    "query": "Do you accept personal checks or postal money orders for mail-in order payments?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-guam-puerto-rico",
+    "query": "Are orders shipped to Guam or Puerto Rico charged domestic or international shipping rates?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-military-discount",
+    "query": "How do I verify my veteran status to receive a military discount on my order?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-gift-receipt",
+    "query": "Can I request a gift receipt that hides the item prices inside the shipping box?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-passkey-yubikey",
+    "query": "Can I register a YubiKey hardware security key or passkey instead of email OTP codes?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-merge-accounts",
+    "query": "Can customer support merge two separate Northvale accounts and combine their order histories?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-legacy-2019-return",
+    "query": "Can I still return an unopened item from an order I placed back in 2019?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-trade-in-program",
+    "query": "Do you have a trade-in or buyback program for sending in old used gear for store credit?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-carbon-neutral-shipping",
+    "query": "Can I pay extra at checkout for carbon-neutral shipping or eco-friendly packaging?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-employee-discount",
+    "query": "How do Northvale employees apply their staff employee discount code on personal purchases?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-charity-donation",
+    "query": "Does Northvale match charitable donations or let customers round up at checkout for charity?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-influencer-program",
+    "query": "Where can I apply to join Northvale's brand ambassador or influencer affiliate program?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-repair-center",
+    "query": "Where can I find an authorized local repair shop to fix an out-of-warranty item?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-phone-orders",
+    "query": "Can I call a phone number to place an order over the phone instead of using the website?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-birthday-coupon",
+    "query": "Do registered account holders receive an annual birthday discount coupon by email?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-deceased-account",
+    "query": "How does a next of kin close or access the Northvale account of a deceased family member?",
+    "answerable": false,
+    "difficulty": "negative"
+  },
+  {
+    "id": "absent-weekend-delivery",
+    "query": "Can I specifically schedule Sunday or weekend-only delivery for my express shipment?",
     "answerable": false,
     "difficulty": "negative"
   }

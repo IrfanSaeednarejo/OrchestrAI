@@ -302,4 +302,29 @@ describe('searchKnowledgeForSpecialist', () => {
       expect(mockedEmbedQuery).not.toHaveBeenCalled();
     });
   });
+
+  describe('Phase 40-B.0 — flag pass-through', () => {
+    it('threads config.retrieval.hybridEnabled into retrieveKnowledge', async () => {
+      const { config } = await import('../shared/config.js');
+      const retrievalMod = await import('./retrieval.js');
+      const prev = config.retrieval.hybridEnabled;
+      config.retrieval.hybridEnabled = true;
+      const spy = vi.spyOn(retrievalMod, 'retrieveKnowledge').mockResolvedValueOnce({
+        success: true,
+        data: [],
+      });
+
+      try {
+        await searchKnowledgeForSpecialist('order_tracking', { query: 'test' });
+        expect(spy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            hybridEnabled: true,
+          })
+        );
+      } finally {
+        config.retrieval.hybridEnabled = prev;
+        spy.mockRestore();
+      }
+    });
+  });
 });

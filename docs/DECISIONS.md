@@ -353,9 +353,41 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Phase 37c.2 Re-Ingest (Metadata-Only Frozen Version Bump)**: The 12 frozen PDFs received a metadata-only patch version bump (`1.0.0 → 1.0.1` on the 7 v1.0.0 docs; `2.0.0 → 2.0.1` on the 5 v2.0.0 docs) in markdown frontmatter + PDF XMP stream via `inject-pdf-xmp.ts` (without regenerating PDFs) to bypass the hash-skip in `findActiveDocVersionByHash` and force re-chunking with the fixed splitter. Body text, section boundaries, and `chunk_key` positions are unchanged. Frozen text rule preserved: markdown body content untouched; only the `version:` frontmatter field and PDF XMP stream changed. Verified via body-text diff (0 PDF body changes; only the +843 chars recovered in the 6 truncated chunks vs prior active DB chunks). The 96 seed resolutions against `(doc_id, chunk_key)` are unaffected.
 - **OD-39 (Multi-Topic Specialist Knowledge Scope Expansion — Phase 39)**: Expanded `KnowledgeScope` in `server/src/knowledge/specialist-scope.ts` from `{ domain, topic }` to `{ domain, topics: readonly string[] } | null`, mapping `order_tracking` → `['shipping', 'cancellations']`, `returns` → `['returns', 'exchanges']`, `payment` → `['payments', 'methods']`, `refund` → `['refunds', 'disputes']`, and `account_access` → `['account_security', 'privacy', 'data_deletion', 'notifications']`, while keeping `profile` and `general_assistant` at `null`. Activates all 12 corpus topics (42 docs / 516 chunks) with zero cross-domain leakage.
 
+## Retrieval Default (Phase 40-B.0) — 2026-11-29
+- Production default = dense-only (`retrieval.hybridEnabled = false`).
+- Hybrid RRF preserved behind env flag `RETRIEVAL_HYBRID_ENABLED` (default false).
+- Justification: Phase 40-A Gate 6 ablation at v3.1.0 / 516 chunks shows dense-only ≥ hybrid RRF by 0.4pp scoped (93.17% vs 92.77%) and 0.8pp unscoped (83.53% vs 82.73%), with zero tuning sensitivity across ef_search (40/100/200) and RRF k (30/60/100).
+- Reversal requires new ablation evidence at corpus scale ≥ current. Do not re-enable silently.
+- Field semantics: `relevanceScore` = `1 - distance` in dense path, `rrfScore` in hybrid path. `similarity` = `1 - distance` in both. No downstream consumer thresholds on `relevanceScore` today; any future consumer must threshold on `similarity` for cross-mode comparability.
+- Sequencing note: 40-B.0 (hybrid flag off) was executed and verified before Gate 1 of the 40-B plan was approved. Gate 1 governs 40-B.1–B.5 (abstention gate) only. 40-B.0 is a standalone hygiene change and does not depend on the three plan amendments.
+
+## Phase 40-B.1 Gate 2 — Abstention Gate Design (2026-12-01)
+
+- **Mode: threshold+LLM.** Threshold-only mathematically eliminated on the 33-legitimate-negative calibration set (post-audit, abstention-calibration-v3.1.0-2026-11-30.json): no topCosine threshold satisfies 80% negative abstention AND ≤5% false abstention simultaneously. Best achievable at 0.69: 29/33 (87.9%) negative abstain with 34/249 (13.7%) false abstain. Best achievable at 0.67: 21/33 (63.6%) negative abstain with 13/249 (5.2%) false abstain. No threshold on the overlap zone [0.620, 0.774] achieves both.
+- **Signal: topCosine** (= topRelevance for dense-only). Maps directly to the `similarity` field that `MIN_SIMILARITY` already filters on. Chosen over `top3MeanCosine` (83.7% ambiguous zone vs 87.9%) for simplicity — the 4.2 pp improvement doesn't justify a second code path in `retrieval.ts`.
+- **Threshold (pre-filter): 0.60** (current MIN_SIMILARITY, unchanged). Role: reject obvious out-of-corpus before the LLM call. From the post-audit calibration: 0.60 filters 6/33 negatives (18.2%) with 0/249 positives sacrificed. Raising to 0.64 would halve LLM traffic (~15 additional negatives filtered) but silently rejects 4 positives (1.6%) — customer-hostile; rejected.
+- **Targets (threshold+LLM):** ≥80% negative abstention (≥27/33), ≤5% false abstention (≤12/249), ≤400ms average LLM-gate latency, ≤600ms ceiling.
+- **Kill criteria at Gate 4:** <60% negative abstention (<20/33) OR >10% false abstention (>24/249) → abandon the gate; pivot to pre-retrieval query classifier (see below).
+- **Dataset corrections applied:** Post-audit 2 negatives removed from the original 35: `absent-transfer-store-credit` (0.8433) and `absent-prepaid-visa-giftcard` (0.6698) — both answered directly by chunks added in Phase 37b corpus expansion. The 33 remaining negatives were audited against the current 516-chunk corpus and classified LEGITIMATE_NEGATIVE with 0 scope-mismatch and 0 uncertain. Pre-audit artifact cited "max negative (0.8433) > max positive (0.8277)" — this was an artifact of the mislabeled entry; post-audit max negative (0.7743) < max positive (0.828). Distribution overlap through the middle remains: P50 negative (0.635) > min positive (0.620).
+- **Known limitations:** (a) 33 negatives is a small sample; a threshold or LLM prompt tuned to reject 30/33 may perform differently on a fresh 33; (b) 88% ambiguous zone means the LLM prompt wording is the dominant factor — Gate 3 prompt design and review are load-bearing; (c) LLM-gate performance against the 33 audited negatives is the acceptance test at Gate 4, not a target the prompt should be designed to exactly hit.
+- **Plan B if Gate 4 fails:** pre-retrieval query classifier (LLM classifies in-scope/out-of-scope from query alone, before retrieval) — +50ms latency vs +200ms for post-retrieval gate; decoupled from retrieval quality; would need its own calibration.
 
 
+---
 
+## Phase 40-B.5 — Abstention Gate Shipped (2026-12-01)
 
-
-
+- **Gate 4 result:** PASS_WITH_CAVEAT. Owner declined 40-B.4 prompt iteration after reviewing the false-abstention distribution. The 40-B.4 iteration option is preserved for Phase 40-C if production evidence justifies it.
+- **Negatives abstained:** 32/33 (96.97%) — target ≥80% exceeded by 17 pp.
+- **False-abstention (strict):** 17/249 (6.83%) — above 5% target, below 10% kill. Of the 17: 10 had hitAt3=true (genuine gate failures; 4.02% against answerable-and-correctly-retrieved queries) and 7 had hitAt3=false (retrieval failures that the gate correctly declined — these are wins for the gate, not failures; no prompt iteration could fix them because the retrieval layer already failed to surface the gold chunk).
+- **Answerability-aware false-abstention:** 10/249 = 4.02% — under 5% target.
+- **Latency:** p50 739ms, p95 1187ms, max 3301ms (measured from Pakistan → Google). Production Railway us-east4 → Gemini is expected to be 3–6× faster based on Phase 36's 21ms vs 253ms Railway-vs-Pakistan retrieval ratio, but this is extrapolation — actual production latency is unmeasured. Phase 40-C scope.
+- **The gate's value:** pre-gate, the 33 audit-verified out-of-scope queries would have returned topically-adjacent chunks and been confabulated by specialists. Post-gate, 32/33 correctly return "no grounded knowledge" and 1/33 leaks (absent-layaway-plan at 0.6158). This is the phase's primary achievement.
+- **40-B.4 decision — SHIPPED AS-IS:** Owner reviewed the 17 false-abstentions and concluded: (a) the 10 hitAt3=true cases cluster in multi-condition, casual-phrasing, and notifications-topic queries; (b) a single Rule-2 extension could target them but with material risk of leaking 2–4 negatives, trading ~2 pp on the customer metric for ~4 pp regression on the safety metric; (c) the prompt was already refined once (Gate 3) and is at a local optimum without a fresh negative sample. Iteration declined; documented for Phase 40-C.
+- **Known limitations logged:**
+  - absent-layaway-plan (0.6158) — sole leak; BNPL passages adjacent to layaway. Logged for Phase 40-C if a fresh negative set is created.
+  - Latency — 739ms p50 exceeds Gate 2 target (400ms). Phase 40-C scope: measure production latency, evaluate pre-retrieval classifier as cheaper alternative (~+50ms vs +740ms), or stream response concurrent with gate.
+  - Prompt iteration caution — if Gate 4 numbers regress in production, diagnostic patterns are: multi-condition ("X after Y"), casual phrasing, and notifications-topic queries.
+- **Follow-ups carried in OPEN-DECISIONS.md:**
+  - Item 40 (P4): eval script measures hybrid, production measures dense.
+  - Item 41 (wiring-layer unit test coverage): the 10 tests in abstention.test.ts cover gradeAbstention (LLM wrapper) but not the wiring layer in scoped-retrieval.ts. Follow-up test file required: scoped-retrieval-with-gate.test.ts with gradeAbstention mocked at the module boundary, covering T3 (enabled: false bypass), T4 (empty data → NO_RETRIEVAL_HITS), T5 (below threshold → BELOW_PRE_FILTER_THRESHOLD), T6 (LLM called at threshold). Scheduled for Phase 40-C or Phase 41 pre-work.

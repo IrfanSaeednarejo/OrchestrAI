@@ -31,6 +31,18 @@ export const envSchema = z
     RESEND_API_KEY: z.string().min(1).default('re_placeholder_for_tests'),
     EMAIL_FROM: z.string().default('OrchestrAI Support <onboarding@resend.dev>'),
     EMAIL_DRY_RUN: z.enum(['true', 'false']).optional(),
+    RETRIEVAL_HYBRID_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    ABSTENTION_ENABLED: z
+      .enum(['true', 'false'])
+      .default(process.env.NODE_ENV === 'test' ? 'false' : 'true')
+      .transform((v) => v === 'true'),
+    ABSTENTION_THRESHOLD: z.coerce.number().min(0).max(1).default(0.60),
+    ABSTENTION_LLM_MODEL: z.string().default('gemini-3.5-flash-lite'),
+    ABSTENTION_LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(5000),
+    ABSTENTION_FALLBACK_ON_ERROR: z.enum(['pass', 'abstain']).default('pass'),
   })
   .transform((data) => ({
     ...data,
@@ -125,6 +137,16 @@ export const config = Object.freeze({
     apiKey: envVars.RESEND_API_KEY,
     from: envVars.EMAIL_FROM,
     dryRun: envVars.EMAIL_DRY_RUN,
+  },
+  retrieval: {
+    hybridEnabled: envVars.RETRIEVAL_HYBRID_ENABLED,
+  },
+  abstention: {
+    enabled: envVars.ABSTENTION_ENABLED,
+    threshold: envVars.ABSTENTION_THRESHOLD,
+    llmModel: envVars.ABSTENTION_LLM_MODEL,
+    llmTimeoutMs: envVars.ABSTENTION_LLM_TIMEOUT_MS,
+    fallbackOnError: envVars.ABSTENTION_FALLBACK_ON_ERROR,
   },
 });
 

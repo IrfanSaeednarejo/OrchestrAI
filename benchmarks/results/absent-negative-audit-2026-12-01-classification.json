@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "auditVersion": "40-B.1",
+    "generatedAt": "2026-11-30T21:00:00.000Z",
+    "totalNegatives": 35,
+    "classifiedBy": "agent-read",
+    "sourceAudit": "absent-negative-audit-2026-12-01.json"
+  },
+  "classifications": [
+    {
+      "id": "absent-crypto-payments",
+      "query": "Can I pay for my order using Bitcoin or Ethereum?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 list accepted cards, digital wallets (Apple Pay, Google Pay, PayPal), Klarna, gift cards, and store credit; no mention of cryptocurrency."
+    },
+    {
+      "id": "absent-gift-wrapping",
+      "query": "Do you offer complimentary gift wrapping or gift boxes at checkout?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss gift message/recipient name edits on packing slips; other buckets discuss gift returns and gift cards, not gift wrapping or gift boxes."
+    },
+    {
+      "id": "absent-sameday-manhattan",
+      "query": "Is same-day courier delivery available for Manhattan addresses?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss next-day (1 business day) and expedited (2-3 business days) shipping and PO Box restrictions; no same-day delivery or Manhattan coverage."
+    },
+    {
+      "id": "absent-b2b-net30",
+      "query": "How can corporate accounts apply for Net-30 invoicing terms?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss VAT/tax invoices and tax-exemption certificates; payments/methods mentions wire transfers >$5,000, not Net-30 invoicing terms."
+    },
+    {
+      "id": "absent-student-discount",
+      "query": "Is there a student discount code available through Unidays or Student Beans?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss promotional discount preservation on exchanges; no student discount, Unidays, or Student Beans."
+    },
+    {
+      "id": "absent-loyalty-points",
+      "query": "How do I redeem my accumulated loyalty rewards points at checkout?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-1 discusses loyalty point deduction on refunds; account/data_deletion discusses forfeiture on deletion. Neither explains how to redeem points at checkout."
+    },
+    {
+      "id": "absent-price-match",
+      "query": "Will Northvale match a lower advertised price found at another retailer?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-1 discusses post-purchase price-drop adjustments on Northvale's own site, not matching competitor/other-retailer prices."
+    },
+    {
+      "id": "absent-pet-subscription",
+      "query": "Can I sign up for a monthly recurring subscription box for dog treats?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss recurring subscription billing descriptors and retry schedules; no pet or dog-treat subscription box."
+    },
+    {
+      "id": "absent-wedding-registry",
+      "query": "How do I create and share a wedding registry list with guests?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss gift messages and order edits; no wedding registry feature."
+    },
+    {
+      "id": "absent-manufacturer-warranty",
+      "query": "How do I file a second-year manufacturer extended warranty claim?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss warranty replacement periods and dispatch; no instructions for filing a second-year manufacturer extended warranty claim."
+    },
+    {
+      "id": "absent-drone-delivery",
+      "query": "Do you offer autonomous drone drop-off delivery in rural areas?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss rural/remote-area carrier surcharges and loading-dock deliveries; no drone delivery."
+    },
+    {
+      "id": "absent-giftcard-reload",
+      "query": "Can I add additional funds to reload an existing physical gift card?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-1 discusses digital/physical gift cards, non-expiration, and checkout combination; no mention of reloading existing gift cards."
+    },
+    {
+      "id": "absent-transfer-store-credit",
+      "query": "Can I transfer my store credit balance to a friend's Northvale account?",
+      "classification": "MISLABELED_POSITIVE",
+      "evidenceChunkId": "0876c47d-1ca8-4cc9-a7c8-8679b7e2b9e9",
+      "evidenceExcerpt": "Store credit is completely non-transferable and remains strictly bound to the recipient email address. Customers cannot move store credit balances between separate accounts or assign funds to other individuals.",
+      "notes": "Directly and explicitly answered in payments/refunds."
+    },
+    {
+      "id": "absent-referral-bonus",
+      "query": "Where do I find my friend referral link to earn credit for new signups?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss store credit; no friend referral link or referral bonus program."
+    },
+    {
+      "id": "absent-in-store-pets",
+      "query": "What is the pet policy for in-store visits with emotional support animals?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "No physical store or pet/emotional-support-animal policy anywhere in the corpus."
+    },
+    {
+      "id": "absent-layaway-plan",
+      "query": "Do you offer a layaway plan where I can reserve items and pay over time before shipping?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss Klarna and PayPal Pay in 4 BNPL (which fulfill immediately at initial installment), not pre-shipping layaway."
+    },
+    {
+      "id": "absent-cash-on-delivery",
+      "query": "Can I pay with cash on delivery when the courier drops off my package?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss return drop-offs; payments buckets list accepted methods with no cash-on-delivery option."
+    },
+    {
+      "id": "absent-money-order-check",
+      "query": "Do you accept personal checks or postal money orders for mail-in order payments?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss ACH bank transfers, domestic wires, and cards; no personal checks or postal money orders."
+    },
+    {
+      "id": "absent-guam-puerto-rico",
+      "query": "Are orders shipped to Guam or Puerto Rico charged domestic or international shipping rates?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss US orders, Alaska/Hawaii $12 surcharge, and international $24.95 base rate; Guam and Puerto Rico are not mentioned."
+    },
+    {
+      "id": "absent-military-discount",
+      "query": "How do I verify my veteran status to receive a military discount on my order?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss APO/FPO/DPO military address shipping, not veteran verification or military discounts."
+    },
+    {
+      "id": "absent-gift-receipt",
+      "query": "Can I request a gift receipt that hides the item prices inside the shipping box?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss gift message/recipient name edits on packing slips; no price-hidden gift receipt policy."
+    },
+    {
+      "id": "absent-passkey-yubikey",
+      "query": "Can I register a YubiKey hardware security key or passkey instead of email OTP codes?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss authenticator apps and email/SMS OTP; no YubiKey, hardware security keys, or passkeys."
+    },
+    {
+      "id": "absent-merge-accounts",
+      "query": "Can customer support merge two separate Northvale accounts and combine their order histories?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss account deletion grace-period recovery and post-deletion re-registration; no account-merging policy."
+    },
+    {
+      "id": "absent-legacy-2019-return",
+      "query": "Can I still return an unopened item from an order I placed back in 2019?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss unopened consumables within standard guidelines and discretionary late-return 50% restocking fee, without addressing multi-year legacy 2019 orders."
+    },
+    {
+      "id": "absent-trade-in-program",
+      "query": "Do you have a trade-in or buyback program for sending in old used gear for store credit?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss defective replacements and size/color exchanges; no trade-in or buyback program."
+    },
+    {
+      "id": "absent-carbon-neutral-shipping",
+      "query": "Can I pay extra at checkout for carbon-neutral shipping or eco-friendly packaging?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss optional package protection insurance (1.5%) and shipping tiers; no carbon-neutral shipping or eco-friendly packaging."
+    },
+    {
+      "id": "absent-employee-discount",
+      "query": "How do Northvale employees apply their staff employee discount code on personal purchases?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss price-match adjustments, promotional vouchers, and store credit; no staff/employee discount policy."
+    },
+    {
+      "id": "absent-charity-donation",
+      "query": "Does Northvale match charitable donations or let customers round up at checkout for charity?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss price-match adjustments and store credit; no charitable donations or checkout round-up."
+    },
+    {
+      "id": "absent-influencer-program",
+      "query": "Where can I apply to join Northvale's brand ambassador or influencer affiliate program?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss privacy, data sharing, and behavioral advertising opt-out; no brand ambassador or influencer affiliate program."
+    },
+    {
+      "id": "absent-repair-center",
+      "query": "Where can I find an authorized local repair shop to fix an out-of-warranty item?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss warranty replacements and exclusions (unauthorized repairs void warranty); no authorized local repair shop directory."
+    },
+    {
+      "id": "absent-phone-orders",
+      "query": "Can I call a phone number to place an order over the phone instead of using the website?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss billing verification emails and checkout declines; no phone-order placement."
+    },
+    {
+      "id": "absent-birthday-coupon",
+      "query": "Do registered account holders receive an annual birthday discount coupon by email?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss transactional/marketing emails and opt-in settings; no birthday discount coupon."
+    },
+    {
+      "id": "absent-deceased-account",
+      "query": "How does a next of kin close or access the Northvale account of a deceased family member?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss self-service account deletion (password + OTP); no deceased-account or next-of-kin policy."
+    },
+    {
+      "id": "absent-weekend-delivery",
+      "query": "Can I specifically schedule Sunday or weekend-only delivery for my express shipment?",
+      "classification": "LEGITIMATE_NEGATIVE",
+      "notes": "Top-3 discuss next-day 1-business-day transit and weekend dispatch waiting until Monday; no Sunday or weekend-only delivery scheduling."
+    },
+    {
+      "id": "absent-prepaid-visa-giftcard",
+      "query": "Why was my prepaid Visa gift card declined even though it has enough balance for the order?",
+      "classification": "MISLABELED_POSITIVE",
+      "evidenceChunkId": "c649754b-68b2-4f3e-807f-28ba0dda46da",
+      "evidenceExcerpt": "Prepaid or virtual single-use cards are sometimes declined due to the lack of AVS billing registration typically associated with anonymous prepaid financial products.",
+      "notes": "Directly and explicitly answered in payments/payments (anonymous prepaid cards lack AVS billing registration and are rejected by anti-fraud systems)."
+    }
+  ],
+  "summary": {
+    "legitimate": 33,
+    "mislabeled": 2,
+    "scopeMismatch": 0,
+    "uncertain": 0
+  }
+}
