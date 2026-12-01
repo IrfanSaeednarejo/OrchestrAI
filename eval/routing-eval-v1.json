@@ -1,0 +1,417 @@
+{
+  "version": "v1.0.0",
+  "created": "2026-12-02",
+  "taxonomy_source": "server/src/routing/classifier/taxonomy.ts",
+  "intent_count_verified": 23,
+  "preconditions_semantics": "Each case may specify preconditions (ConversationState seed) the runner MUST apply before classifying. Empty object = default empty state. Cases with non-empty preconditions test state-dependent guard behavior — see routing-039.",
+  "cases": [
+    {
+      "id": "routing-001",
+      "query": "Where is my order #ord-12345?",
+      "expectedSpecialist": "order_tracking",
+      "expectedIntent": "ORDER_STATUS",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline keyword order status inquiry."
+    },
+    {
+      "id": "routing-002",
+      "query": "Has my package left the warehouse yet?",
+      "expectedSpecialist": "order_tracking",
+      "expectedIntent": "SHIPMENT_STATUS",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Paraphrased shipment tracking without explicit 'shipping' keyword."
+    },
+    {
+      "id": "routing-003",
+      "query": "Can you show me all the orders I placed last month?",
+      "expectedSpecialist": "order_tracking",
+      "expectedIntent": "ORDER_HISTORY",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Order history lookup."
+    },
+    {
+      "id": "routing-004",
+      "query": "My billing statement shows the item I bought never arrived at my door",
+      "expectedSpecialist": "order_tracking",
+      "expectedIntent": "SHIPMENT_STATUS",
+      "difficulty": "hard",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Hard case for order_tracking: mentions 'billing statement' (payment-like phrasing) but core intent is missing delivery / shipment status."
+    },
+    {
+      "id": "routing-005",
+      "query": "I want to start a return for the jacket I received",
+      "expectedSpecialist": "returns",
+      "expectedIntent": "RETURN_REQUEST",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline keyword return initiation."
+    },
+    {
+      "id": "routing-006",
+      "query": "Did you guys receive the box I sent back last week?",
+      "expectedSpecialist": "returns",
+      "expectedIntent": "RETURN_STATUS",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Paraphrased return status inquiry."
+    },
+    {
+      "id": "routing-007",
+      "query": "Am I still within the 30-day window to send back opened headphones?",
+      "expectedSpecialist": "returns",
+      "expectedIntent": "RETURN_ELIGIBILITY",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Return eligibility policy/window check."
+    },
+    {
+      "id": "routing-008",
+      "query": "I want my money back for the shoes because they don't fit",
+      "expectedSpecialist": "returns",
+      "expectedIntent": "RETURN_REQUEST",
+      "difficulty": "hard",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Hard case for returns: literal 'money back' suggests refund, but shoes haven't been returned yet so return initiation must happen first."
+    },
+    {
+      "id": "routing-009",
+      "query": "What payment method was used on my recent purchase?",
+      "expectedSpecialist": "payment",
+      "expectedIntent": "PAYMENT_INQUIRY",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline payment inquiry."
+    },
+    {
+      "id": "routing-010",
+      "query": "My card keeps getting declined at checkout even though I have funds",
+      "expectedSpecialist": "payment",
+      "expectedIntent": "PAYMENT_ISSUE",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Paraphrased payment failure/issue."
+    },
+    {
+      "id": "routing-011",
+      "query": "I was charged twice for the exact same order",
+      "expectedSpecialist": "payment",
+      "expectedIntent": "DUPLICATE_CHARGE",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline duplicate charge report."
+    },
+    {
+      "id": "routing-012",
+      "query": "I need the extra $49.99 taken from my bank reversed right now",
+      "expectedSpecialist": "payment",
+      "expectedIntent": "DUPLICATE_CHARGE",
+      "difficulty": "hard",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Hard case for payment: 'reversed' sounds like refund, but an extra unauthorized/duplicate charge must be inspected by payment first. | Gate 2a: intent may reasonably be PAYMENT_ISSUE — specialist correct either way."
+    },
+    {
+      "id": "routing-013",
+      "query": "Please process my refund for the approved return",
+      "expectedSpecialist": "refund",
+      "expectedIntent": "REFUND_REQUEST",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline refund request."
+    },
+    {
+      "id": "routing-014",
+      "query": "When will the money from my cancelled item hit my bank account?",
+      "expectedSpecialist": "refund",
+      "expectedIntent": "REFUND_STATUS",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Paraphrased refund status check."
+    },
+    {
+      "id": "routing-015",
+      "query": "Why hasn't Visa credited my card back after the warehouse accepted my parcel?",
+      "expectedSpecialist": "refund",
+      "expectedIntent": "REFUND_STATUS",
+      "difficulty": "hard",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Hard case for refund: mentions 'Visa' (payment) and 'warehouse parcel' (returns/shipping), but core intent is refund status."
+    },
+    {
+      "id": "routing-016",
+      "query": "Show me my current account profile details",
+      "expectedSpecialist": "profile",
+      "expectedIntent": "VIEW_PROFILE",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline view profile request."
+    },
+    {
+      "id": "routing-017",
+      "query": "I moved to Seattle, please change my saved delivery location",
+      "expectedSpecialist": "profile",
+      "expectedIntent": "UPDATE_PROFILE",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Paraphrased profile address update."
+    },
+    {
+      "id": "routing-018",
+      "query": "My package is going to my old house, fix my saved name and street on file",
+      "expectedSpecialist": "profile",
+      "expectedIntent": "UPDATE_PROFILE",
+      "difficulty": "hard",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Hard case for profile: starts with 'package' (order_tracking phrasing), but user is asking to update profile name/street on file."
+    },
+    {
+      "id": "routing-019",
+      "query": "I forgot my password and need a reset link",
+      "expectedSpecialist": "account_access",
+      "expectedIntent": "PASSWORD_RESET",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline password reset request."
+    },
+    {
+      "id": "routing-020",
+      "query": "I want to verify my identity so I can access sensitive actions",
+      "expectedSpecialist": "account_access",
+      "expectedIntent": "VERIFY_ACCOUNT",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Baseline account verification request."
+    },
+    {
+      "id": "routing-021",
+      "query": "Every time I sign in it says my account is locked out",
+      "expectedSpecialist": "account_access",
+      "expectedIntent": "LOGIN_ISSUE",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Paraphrased login issue."
+    },
+    {
+      "id": "routing-022",
+      "query": "I can't get into my account to see my order history",
+      "expectedSpecialist": "account_access",
+      "expectedIntent": "LOGIN_ISSUE",
+      "difficulty": "hard",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "Hard case for account_access: mentions 'order history' (order_tracking), but blocker is login access."
+    },
+    {
+      "id": "routing-023",
+      "query": "Hello there",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "GREETING",
+      "difficulty": "keyword",
+      "category": "greeting",
+      "preconditions": {},
+      "notes": "Form (i) deterministic greeting guard test."
+    },
+    {
+      "id": "routing-024",
+      "query": "yo, what's up, help me figure out what you do",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "GREETING",
+      "difficulty": "paraphrase",
+      "category": "greeting",
+      "preconditions": {},
+      "notes": "Form (ii) greeting — may bypass guard — requires LLM classification."
+    },
+    {
+      "id": "routing-025",
+      "query": "What can you do?",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "CAPABILITY_QUERY",
+      "difficulty": "keyword",
+      "category": "capability",
+      "preconditions": {},
+      "notes": "Form (i) deterministic capability guard test."
+    },
+    {
+      "id": "routing-026",
+      "query": "I'm new here, walk me through how this support chat helps shoppers",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "CAPABILITY_QUERY",
+      "difficulty": "paraphrase",
+      "category": "capability",
+      "preconditions": {},
+      "notes": "Form (ii) capability query — may bypass guard — requires LLM classification."
+    },
+    {
+      "id": "routing-027",
+      "query": "Thanks so much, you're awesome!",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "CHIT_CHAT",
+      "difficulty": "paraphrase",
+      "category": "chitchat",
+      "preconditions": {},
+      "notes": "Non-transactional chitchat."
+    },
+    {
+      "id": "routing-028",
+      "query": "Do you guys have a mobile app or just the website?",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "GENERAL_INQUIRY",
+      "difficulty": "paraphrase",
+      "category": "standard",
+      "preconditions": {},
+      "notes": "General non-domain store inquiry."
+    },
+    {
+      "id": "routing-029",
+      "query": "Can you book me a flight to Paris next Tuesday?",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "UNSUPPORTED_REQUEST",
+      "difficulty": "keyword",
+      "category": "unsupported",
+      "preconditions": {},
+      "notes": "Genuinely out-of-scope request; should NOT route to a domain specialist."
+    },
+    {
+      "id": "routing-030",
+      "query": "the one I bought",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "CLARIFICATION_REQUIRED",
+      "difficulty": "paraphrase",
+      "category": "clarification",
+      "preconditions": {},
+      "notes": "Minimal/ambiguous referent with no domain or order context."
+    },
+    {
+      "id": "routing-031",
+      "query": "asdfqwer zxcv 1234",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "UNKNOWN",
+      "difficulty": "keyword",
+      "category": "unknown",
+      "preconditions": {},
+      "notes": "Unrecognizable gibberish input."
+    },
+    {
+      "id": "routing-032",
+      "query": "My card was charged for an order I already cancelled, fix this",
+      "expectedSpecialist": "payment",
+      "expectedIntent": "PAYMENT_ISSUE",
+      "difficulty": "hard",
+      "category": "edge",
+      "preconditions": {},
+      "notes": "Edge ambiguous: plausible payment or refund; primary is payment to inspect the charge before any refund. | Gate 2a: intent may reasonably be PAYMENT_ISSUE — specialist correct either way."
+    },
+    {
+      "id": "routing-033",
+      "query": "I want to return these sneakers AND get refunded to my card",
+      "expectedSpecialist": "returns",
+      "expectedIntent": "RETURN_REQUEST",
+      "difficulty": "hard",
+      "category": "edge",
+      "preconditions": {},
+      "notes": "Edge multi-domain: primary is returns first; cross-domain refund is expected to be handled by parent re-routing (agents never jump directly to each other)."
+    },
+    {
+      "id": "routing-034",
+      "query": "help",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "CLARIFICATION_REQUIRED",
+      "difficulty": "keyword",
+      "category": "edge",
+      "preconditions": {},
+      "notes": "Edge minimal single-word non-greeting input."
+    },
+    {
+      "id": "routing-035",
+      "query": "I ordered a coffee maker last Friday as a gift for my sister's birthday party next weekend. She lives in another state and I've been checking my inbox all week without seeing any updates. Honestly I'm worried it won't arrive before Saturday. Can you tell me what carrier has it and when it's scheduled for delivery?",
+      "expectedSpecialist": "order_tracking",
+      "expectedIntent": "SHIPMENT_STATUS",
+      "difficulty": "hard",
+      "category": "edge",
+      "preconditions": {},
+      "notes": "Edge long rambling query: carrier/delivery intent buried in 4 sentences of context."
+    },
+    {
+      "id": "routing-036",
+      "query": "I need to change the email address on my account",
+      "expectedSpecialist": "account_access",
+      "expectedIntent": "VERIFY_ACCOUNT",
+      "difficulty": "hard",
+      "category": "edge",
+      "preconditions": {},
+      "notes": "Edge locked-rule boundary: per DECISIONS.md, update_profile never touches email; email/security changes belong to account_access. Prediction: may route to profile — verifying at Gate 2a. | Note: VERIFY_ACCOUNT is the closest available intent; a taxonomy review is recommended if this fails at Gate 2a."
+    },
+    {
+      "id": "routing-037",
+      "query": "hi",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "GREETING",
+      "difficulty": "keyword",
+      "category": "negative",
+      "preconditions": {},
+      "notes": "Negative/guard case: exact 'hi' must hit deterministic greeting guard and never reach the LLM classifier."
+    },
+    {
+      "id": "routing-038",
+      "query": "Hey, can you check why my promo payment failed?",
+      "expectedSpecialist": "payment",
+      "expectedIntent": "PAYMENT_ISSUE",
+      "difficulty": "paraphrase",
+      "category": "negative",
+      "preconditions": {},
+      "notes": "Negative/guard case: starts with 'Hey' but contains domain keyword 'payment' — must bypass greeting guard and hit the LLM classifier."
+    },
+    {
+      "id": "routing-039",
+      "query": "482910",
+      "expectedSpecialist": "account_access",
+      "expectedIntent": "VERIFY_ACCOUNT",
+      "difficulty": "keyword",
+      "category": "negative",
+      "preconditions": {
+        "identity": {
+          "status": "LIGHTLY_VERIFIED",
+          "verificationMethod": "session",
+          "verifiedAt": null
+        },
+        "activeWorkflow": {
+          "workflowId": null,
+          "originatingIntent": "UPDATE_PROFILE",
+          "currentStep": "verify_identity",
+          "blockedBy": "VERIFICATION_FULL",
+          "returnTo": {
+            "agent": "profile",
+            "domain": "account",
+            "workflowStep": null
+          },
+          "resumeContext": null
+        }
+      },
+      "notes": "Negative/guard case: bare 6-digit OTP must short-circuit to account_access via narrow 6-digit numeric OTP regex guard (DECISIONS.md Phase 25). **Requires seeded verification state — see preconditions. Guard is NOT active in default empty state.**"
+    }
+  ]
+}

@@ -197,3 +197,20 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **Discovered:** 2026-12-01, during Phase 40-B.3 code review.
     - **Problem:** The 10 unit tests in `abstention.test.ts` cover `gradeAbstention` (LLM wrapper) exhaustively, but not the gate wiring in `searchKnowledgeForSpecialist` (`scoped-retrieval.ts`). Missing: T3 (`enabled: false` bypass), T4 (empty `data` → `NO_RETRIEVAL_HITS`), T5 (below threshold → `BELOW_PRE_FILTER_THRESHOLD`), T6 (LLM called at threshold).
     - **Resolution:** Closed by Phase 40-C.3 (`server/src/knowledge/scoped-retrieval-with-gate.test.ts`, 9/9 passing, covering `T3`–`T11`).
+
+
+42. [OPEN 2026-12-02, Phase 41.1 Gate 2a] **Taxonomy Enforcement & Classifier Hardening**:
+
+    Discovered during Phase 41.1 Gate 2a. The intent taxonomy in `taxonomy.ts` is not enforced; classifier outputs free-form intent strings. Specialist routing (dispatch) is unaffected because it validates on `z.enum(SPECIALIST_IDS)`.
+
+    **Sub-items (all Phase 42):**
+    - **42a** — `classifier.ts` `IntentItemSchema.intent` and `ClassificationResultSchema.intent`: `z.string().min(1)` → `z.enum(ALL_INTENTS)`.
+    - **42b** — `buildClassificationPrompt`: enumerate all 23 intent labels grouped by specialist (currently only `GREETING` and `CAPABILITY_QUERY` are listed).
+    - **42c** — Prompt boundary guidance: (i) return-before-refund when item not returned; (ii) duplicate-charge-is-payment-owned; (iii) clarify-vs-guess when referent ambiguous.
+    - **42d** — `taxonomy.ts:97` `isGreetingMessage` regex: `\b(pay)\b` misses `payment` — fix. Root cause of routing-038 fail.
+    - **42e** — `parent-graph.ts:262` OTP fast-path: change `'ACCOUNT_SECURITY'` → `'VERIFY_ACCOUNT'` to match taxonomy. (Currently an orphan intent outside `ALL_INTENTS`.)
+    - **42f** — Add `CHANGE_EMAIL` intent to `account_access` OR document email-change as out-of-scope with explicit redirect. Routing-036 fail.
+    - **42g** — `classifier.test.ts`: mock outputs must validate against `z.enum(ALL_INTENTS)` so drift can't reappear silently.
+    - **42h** — Add a regression test that fails if `taxonomy.ts` `ALL_INTENTS` and classifier prompt intent labels diverge.
+
+    **Gate:** Owner approval required before any Phase 42 code change. Acceptance test: re-run `routing-eval-v1` with fixed classifier; intent accuracy target ≥ 90% (specialist accuracy target ≥ 87.2% — do not regress).

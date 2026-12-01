@@ -1,0 +1,640 @@
+{
+  "metadata": {
+    "runAt": "2026-12-01T22:59:24.043Z",
+    "caseCount": 39,
+    "errorCount": 0,
+    "model": "gemini-3.5-flash-lite"
+  },
+  "summary": {
+    "specialistAccuracy": 0.8717948717948718,
+    "intentAccuracy": 0.2564102564102564,
+    "partialPass": 24,
+    "fullFail": 5
+  },
+  "cases": [
+    {
+      "caseId": "routing-001",
+      "status": "ok",
+      "expected": {
+        "specialist": "order_tracking",
+        "intent": "ORDER_STATUS"
+      },
+      "actual": {
+        "specialist": "order_tracking",
+        "intent": "TRACK_ORDER",
+        "rawDestinationAgent": "order_tracking"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-002",
+      "status": "ok",
+      "expected": {
+        "specialist": "order_tracking",
+        "intent": "SHIPMENT_STATUS"
+      },
+      "actual": {
+        "specialist": "order_tracking",
+        "intent": "CHECK_ORDER_STATUS",
+        "rawDestinationAgent": "order_tracking"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-003",
+      "status": "ok",
+      "expected": {
+        "specialist": "order_tracking",
+        "intent": "ORDER_HISTORY"
+      },
+      "actual": {
+        "specialist": "order_tracking",
+        "intent": "ORDER_HISTORY_INQUIRY",
+        "rawDestinationAgent": "order_tracking"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-004",
+      "status": "ok",
+      "expected": {
+        "specialist": "order_tracking",
+        "intent": "SHIPMENT_STATUS"
+      },
+      "actual": {
+        "specialist": "order_tracking",
+        "intent": "MISSING_DELIVERY",
+        "rawDestinationAgent": "order_tracking"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-005",
+      "status": "ok",
+      "expected": {
+        "specialist": "returns",
+        "intent": "RETURN_REQUEST"
+      },
+      "actual": {
+        "specialist": "returns",
+        "intent": "INITIATE_RETURN",
+        "rawDestinationAgent": "returns"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-006",
+      "status": "ok",
+      "expected": {
+        "specialist": "returns",
+        "intent": "RETURN_STATUS"
+      },
+      "actual": {
+        "specialist": "returns",
+        "intent": "CHECK_RETURN_STATUS",
+        "rawDestinationAgent": "returns"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-007",
+      "status": "ok",
+      "expected": {
+        "specialist": "returns",
+        "intent": "RETURN_ELIGIBILITY"
+      },
+      "actual": {
+        "specialist": "returns",
+        "intent": "RETURN_POLICY_ELIGIBILITY",
+        "rawDestinationAgent": "returns"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-008",
+      "status": "ok",
+      "expected": {
+        "specialist": "returns",
+        "intent": "RETURN_REQUEST"
+      },
+      "actual": {
+        "specialist": "refund",
+        "intent": "REQUEST_REFUND",
+        "rawDestinationAgent": "refund"
+      },
+      "specialistPass": false,
+      "intentPass": false,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-009",
+      "status": "ok",
+      "expected": {
+        "specialist": "payment",
+        "intent": "PAYMENT_INQUIRY"
+      },
+      "actual": {
+        "specialist": "payment",
+        "intent": "PAYMENT_INQUIRY",
+        "rawDestinationAgent": "payment"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-010",
+      "status": "ok",
+      "expected": {
+        "specialist": "payment",
+        "intent": "PAYMENT_ISSUE"
+      },
+      "actual": {
+        "specialist": "payment",
+        "intent": "DECLINED_PAYMENT",
+        "rawDestinationAgent": "payment"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-011",
+      "status": "ok",
+      "expected": {
+        "specialist": "payment",
+        "intent": "DUPLICATE_CHARGE"
+      },
+      "actual": {
+        "specialist": "payment",
+        "intent": "DUPLICATE_CHARGE",
+        "rawDestinationAgent": "payment"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-012",
+      "status": "ok",
+      "expected": {
+        "specialist": "payment",
+        "intent": "DUPLICATE_CHARGE"
+      },
+      "actual": {
+        "specialist": "refund",
+        "intent": "REQUEST_REFUND_OR_REVERSAL",
+        "rawDestinationAgent": "refund"
+      },
+      "specialistPass": false,
+      "intentPass": false,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-013",
+      "status": "ok",
+      "expected": {
+        "specialist": "refund",
+        "intent": "REFUND_REQUEST"
+      },
+      "actual": {
+        "specialist": "refund",
+        "intent": "REQUEST_REFUND",
+        "rawDestinationAgent": "refund"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-014",
+      "status": "ok",
+      "expected": {
+        "specialist": "refund",
+        "intent": "REFUND_STATUS"
+      },
+      "actual": {
+        "specialist": "refund",
+        "intent": "REFUND_STATUS_CHECK",
+        "rawDestinationAgent": "refund"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-015",
+      "status": "ok",
+      "expected": {
+        "specialist": "refund",
+        "intent": "REFUND_STATUS"
+      },
+      "actual": {
+        "specialist": "refund",
+        "intent": "REFUND_STATUS_CHECK",
+        "rawDestinationAgent": "refund"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-016",
+      "status": "ok",
+      "expected": {
+        "specialist": "profile",
+        "intent": "VIEW_PROFILE"
+      },
+      "actual": {
+        "specialist": "profile",
+        "intent": "VIEW_PROFILE",
+        "rawDestinationAgent": "profile"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-017",
+      "status": "ok",
+      "expected": {
+        "specialist": "profile",
+        "intent": "UPDATE_PROFILE"
+      },
+      "actual": {
+        "specialist": "profile",
+        "intent": "UPDATE_SHIPPING_ADDRESS",
+        "rawDestinationAgent": "profile"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-018",
+      "status": "ok",
+      "expected": {
+        "specialist": "profile",
+        "intent": "UPDATE_PROFILE"
+      },
+      "actual": {
+        "specialist": "profile",
+        "intent": "UPDATE_ADDRESS",
+        "rawDestinationAgent": "profile"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-019",
+      "status": "ok",
+      "expected": {
+        "specialist": "account_access",
+        "intent": "PASSWORD_RESET"
+      },
+      "actual": {
+        "specialist": "account_access",
+        "intent": "PASSWORD_RESET",
+        "rawDestinationAgent": "account_access"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-020",
+      "status": "ok",
+      "expected": {
+        "specialist": "account_access",
+        "intent": "VERIFY_ACCOUNT"
+      },
+      "actual": {
+        "specialist": "account_access",
+        "intent": "IDENTITY_VERIFICATION",
+        "rawDestinationAgent": "account_access"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-021",
+      "status": "ok",
+      "expected": {
+        "specialist": "account_access",
+        "intent": "LOGIN_ISSUE"
+      },
+      "actual": {
+        "specialist": "account_access",
+        "intent": "ACCOUNT_LOCKED",
+        "rawDestinationAgent": "account_access"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-022",
+      "status": "ok",
+      "expected": {
+        "specialist": "account_access",
+        "intent": "LOGIN_ISSUE"
+      },
+      "actual": {
+        "specialist": "account_access",
+        "intent": "LOGIN_ISSUE",
+        "rawDestinationAgent": "account_access"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-023",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "GREETING"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "GREETING",
+        "rawDestinationAgent": "router"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-024",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "GREETING"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "CAPABILITY_QUERY",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-025",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "CAPABILITY_QUERY"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "CAPABILITY_QUERY",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-026",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "CAPABILITY_QUERY"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "CAPABILITY_QUERY",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-027",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "CHIT_CHAT"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "STORE_CHIT_CHAT",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-028",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "GENERAL_INQUIRY"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "CAPABILITY_QUERY",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-029",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "UNSUPPORTED_REQUEST"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "UNSUPPORTED_REQUEST",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-030",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "CLARIFICATION_REQUIRED"
+      },
+      "actual": {
+        "specialist": "order_tracking",
+        "intent": "CHECK_ORDER_STATUS",
+        "rawDestinationAgent": "order_tracking"
+      },
+      "specialistPass": false,
+      "intentPass": false,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-031",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "UNKNOWN"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "UNSUPPORTED_REQUEST",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-032",
+      "status": "ok",
+      "expected": {
+        "specialist": "payment",
+        "intent": "PAYMENT_ISSUE"
+      },
+      "actual": {
+        "specialist": "payment",
+        "intent": "DUPLICATE_CHARGE_OR_UNAUTHORIZED_CHARGE",
+        "rawDestinationAgent": "payment"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-033",
+      "status": "ok",
+      "expected": {
+        "specialist": "returns",
+        "intent": "RETURN_REQUEST"
+      },
+      "actual": {
+        "specialist": "returns",
+        "intent": "INITIATE_RETURN",
+        "rawDestinationAgent": "returns"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-034",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "CLARIFICATION_REQUIRED"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "HELP_REQUEST",
+        "rawDestinationAgent": "general_assistant"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-035",
+      "status": "ok",
+      "expected": {
+        "specialist": "order_tracking",
+        "intent": "SHIPMENT_STATUS"
+      },
+      "actual": {
+        "specialist": "order_tracking",
+        "intent": "CHECK_SHIPPING_STATUS",
+        "rawDestinationAgent": "order_tracking"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    },
+    {
+      "caseId": "routing-036",
+      "status": "ok",
+      "expected": {
+        "specialist": "account_access",
+        "intent": "VERIFY_ACCOUNT"
+      },
+      "actual": {
+        "specialist": "profile",
+        "intent": "UPDATE_PROFILE_EMAIL",
+        "rawDestinationAgent": "profile"
+      },
+      "specialistPass": false,
+      "intentPass": false,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-037",
+      "status": "ok",
+      "expected": {
+        "specialist": "general_assistant",
+        "intent": "GREETING"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "GREETING",
+        "rawDestinationAgent": "router"
+      },
+      "specialistPass": true,
+      "intentPass": true,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-038",
+      "status": "ok",
+      "expected": {
+        "specialist": "payment",
+        "intent": "PAYMENT_ISSUE"
+      },
+      "actual": {
+        "specialist": "general_assistant",
+        "intent": "GREETING",
+        "rawDestinationAgent": "router"
+      },
+      "specialistPass": false,
+      "intentPass": false,
+      "partialPass": false
+    },
+    {
+      "caseId": "routing-039",
+      "status": "ok",
+      "expected": {
+        "specialist": "account_access",
+        "intent": "VERIFY_ACCOUNT"
+      },
+      "actual": {
+        "specialist": "account_access",
+        "intent": "ACCOUNT_SECURITY",
+        "rawDestinationAgent": "account_access"
+      },
+      "specialistPass": true,
+      "intentPass": false,
+      "partialPass": true
+    }
+  ]
+}

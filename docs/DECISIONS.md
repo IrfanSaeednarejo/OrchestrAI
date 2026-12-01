@@ -402,3 +402,28 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **40-C.4 `absent-layaway-plan` diagnostic:** Classified **`LEGITIMATE_HARD_NEGATIVE`** → left in `eval/absent-queries.json`. Top-3 `payments/methods` chunks (`378d1576` at `0.6158`, `4c1b78f6` at `0.6150`, `b177a4b8` at `0.6080`) cover Klarna/PayPal BNPL (shipped at confirmation) and none of the 12 corpus buckets mention layaway.
 - **40-C.5 `OPEN-DECISIONS.md` cleanup:** Items `38` (`[RESOLVED-ACCEPTED]`), `29d` (`[RESOLVED-OBSOLETE]`), `40` (`[RESOLVED-CITATION-CORRECTED]`), and `41` (`[RESOLVED-40-C.3]`) closed.
 - **Follow-up noted:** `src/api/stabilization.integration.test.ts` failed in `0.4` isolation run (Journey 1 hardcoded `45_000` timeout over WAN; Journey 2 `blockedBy: null` instead of `'VERIFICATION_FULL'`). Logged for `40-D` / stabilization follow-up.
+
+
+---
+
+## Phase 41.1 Gate 2a — Routing Accuracy First Measurement (2026-12-02)
+
+- **Verdict:** PASS_WITH_MAJOR_CAVEAT.
+- **Specialist accuracy:** 87.2% (34/39). VALID metric — dispatches on `z.enum(SPECIALIST_IDS)`.
+- **Intent accuracy:** 25.6% (10/39). INVALID metric — see taxonomy drift below.
+- **Zero errors.** errorCount=0, 39/39 clean.
+- **Critical finding — INTENT TAXONOMY NOT ENFORCED (since Phase 8):**
+  - `classifier.ts` validates `intent` as `z.string().min(1)`, not `z.enum(ALL_INTENTS)`.
+  - Classifier prompt only enumerates `GREETING` and `CAPABILITY_QUERY`; 21 of 23 intents unlisted.
+  - Classifier produces free-form labels (`TRACK_ORDER`, `INITIATE_RETURN`, `HELP_REQUEST`, etc.).
+  - `parent-graph.ts:262` OTP fast-path writes `'ACCOUNT_SECURITY'` — not in `ALL_INTENTS`.
+  - `classifier.test.ts` mocks taxonomy strings — never caught the drift.
+- **5 specialist fails categorized (all Phase 42):**
+  - F1 routing-008 (returns→refund): prompt needs "return-before-refund" boundary
+  - F2 routing-012 (payment→refund): prompt needs "duplicate-charge-is-payment-owned" boundary
+  - F3 routing-030 (general_assistant→order_tracking): over-guessed "the one I bought"
+  - F4 routing-036 (account_access→profile email): taxonomy gap — no `CHANGE_EMAIL`
+  - F5 routing-038 (payment→general_assistant "Hey...payment"): `isGreetingMessage` regex bug
+- **Phase 42 backlog opened.** See `OPEN-DECISIONS.md` item 42.
+- **41.2–41.5 proceed with caveat:** the specialist metric is valid. Tool selection, gating, checkpoint, and end-to-end do not depend on intent labels.
+- **Files:** `eval/routing-eval-v1.json` (39 cases), `server/scripts/run-routing-eval.ts`, `benchmarks/results/routing-eval-v1-2026-12-01.json`.
