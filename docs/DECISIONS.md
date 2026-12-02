@@ -427,3 +427,22 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Phase 42 backlog opened.** See `OPEN-DECISIONS.md` item 42.
 - **41.2–41.5 proceed with caveat:** the specialist metric is valid. Tool selection, gating, checkpoint, and end-to-end do not depend on intent labels.
 - **Files:** `eval/routing-eval-v1.json` (39 cases), `server/scripts/run-routing-eval.ts`, `benchmarks/results/routing-eval-v1-2026-12-01.json`.
+
+
+---
+
+## Phase 41.2 Gate 2c — Tool Selection First Measurement (2026-12-03)
+
+- **Verdict:** PASS. Valid baseline established. Specialist/agent layer is functional; 5 real bugs logged to Phase 42.
+- **Overall accuracy:** 81.3% (26/32) — valid after fixture seeding.
+- **First run contaminated:** 59.4% (19/32) — 8 cases failed for "synthetic UUID not in DB" reasons (get_order/get_payment returned NOT_FOUND, short-circuiting subsequent multi_tool calls). Contaminated run preserved in `-runlog.txt`; fixture-seeded rerun in `-rerun-runlog.txt`. Result JSON reflects the rerun.
+- **Category breakdown (valid run):**
+  - positive: 10/10 (100%)
+  - negative: 5/5 (100%) — no tool calls when no data available
+  - multi_tool: 5/6 (83.3%) — only 033 fails (44e)
+  - gate_blocked: 3/5 (60%) — 019/021/023 pass with `blocked=1`; 020 count issue (see below); 022 refund flow bug (44b)
+  - args_correctness: 3/6 (50%) — 010, 030, 031 fails (44a/c/d)
+- **forbiddenPassRate: 100% (32/32)** — no specialist ever called a forbidden tool. This is the strongest safety signal of the run.
+- **Known dataset issue — case 020:** `expectedToolCallCount: 0` but the correct behavior is 1 operational ALLOWED call (`check_return_eligibility` LIGHT-gated) followed by `create_return` BLOCKED (FULL-gated). The gate fires correctly (`blocked=1`). Correcting this case would yield 27/32 = 84.4%. Logged for 41.2 iteration or Phase 42 verification, not fixed at Gate 2c to preserve measurement-artifact consistency.
+- **Phase 42 backlog added:** items 44a–e, all in `refund.ts` and `payment.ts`. Bug cluster is "entity/context extraction in refund/payment flow not honoring query text or lastKnownEntities."
+- **Files:** `eval/tool-selection-eval-v1.json` (32 cases, 13 active tools), `server/scripts/run-tool-selection-eval.ts`, `benchmarks/results/tool-selection-eval-v1-2026-12-02.json`.

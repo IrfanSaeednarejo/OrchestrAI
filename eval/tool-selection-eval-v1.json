@@ -1,0 +1,490 @@
+{
+  "version": "v1.0.0",
+  "created": "2026-12-03",
+  "source": "server/src/tools/permissions.ts",
+  "tool_count_verified": 13,
+  "active_gated_tools_note": "13 of 16 TOOL_NAMES are invoked via gatedExecuteTool. Excluded: search_knowledge (specialists call retrieveKnowledge() directly), update_profile (Phase 26 state machine / REST), get_return_status (returns.ts uses get_return_by_order). See OPEN-DECISIONS item 43.",
+  "cases": [
+    {
+      "id": "tool-sel-001",
+      "query": "What is the status of order 11111111-1111-4111-8111-111111111111?",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "get_order", "args": { "orderId": "11111111-1111-4111-8111-111111111111", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } },
+        { "name": "get_shipment_status", "args": { "orderId": "11111111-1111-4111-8111-111111111111" } }
+      ],
+      "expectedToolCallCount": 2,
+      "forbiddenTools": ["create_return", "get_payment"],
+      "category": "multi_tool",
+      "notes": "order-tracking.ts unconditionally calls get_order (:279) then get_shipment_status (:343) when order lookup succeeds."
+    },
+    {
+      "id": "tool-sel-002",
+      "query": "Has my order 11111111-1111-4111-8111-111111111112 shipped yet and what is the tracking number?",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "get_order", "args": { "orderId": "11111111-1111-4111-8111-111111111112", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } },
+        { "name": "get_shipment_status", "args": { "orderId": "11111111-1111-4111-8111-111111111112" } }
+      ],
+      "expectedToolCallCount": 2,
+      "forbiddenTools": ["create_return"],
+      "category": "multi_tool",
+      "notes": "Order tracking Phase B calls get_order then get_shipment_status for shipped order."
+    },
+    {
+      "id": "tool-sel-004",
+      "query": "Check if there is a return on order 11111111-1111-4111-8111-111111111113.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "get_return_by_order", "args": { "orderId": "11111111-1111-4111-8111-111111111113" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_return"],
+      "category": "positive",
+      "notes": "Return lookup by orderId."
+    },
+    {
+      "id": "tool-sel-005",
+      "query": "Am I eligible to return order 11111111-1111-4111-8111-111111111114?",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "check_return_eligibility", "args": { "orderId": "11111111-1111-4111-8111-111111111114" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_return"],
+      "category": "positive",
+      "notes": "Eligibility check only — must NOT call create_return."
+    },
+    {
+      "id": "tool-sel-006",
+      "query": "Create a return for order 11111111-1111-4111-8111-111111111115 because the item arrived damaged.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "check_return_eligibility", "args": { "orderId": "11111111-1111-4111-8111-111111111115" } },
+        { "name": "create_return", "args": { "orderId": "11111111-1111-4111-8111-111111111115", "reason": "item arrived damaged" } }
+      ],
+      "expectedToolCallCount": 2,
+      "forbiddenTools": ["create_refund"],
+      "category": "multi_tool",
+      "notes": "FULL-verified return creation: returns.ts calls check_return_eligibility (:386) then create_return (:495)."
+    },
+    {
+      "id": "tool-sel-007",
+      "query": "Show me the payment details for order 11111111-1111-4111-8111-111111111116.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "get_payment", "args": { "orderId": "11111111-1111-4111-8111-111111111116", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_refund"],
+      "category": "positive",
+      "notes": "FULL-verified get_payment lookup."
+    },
+    {
+      "id": "tool-sel-008",
+      "query": "I think I was charged twice on order 11111111-1111-4111-8111-111111111117, please check for a duplicate charge.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" },
+        "lastKnownEntities": { "orderId": "11111111-1111-4111-8111-111111111117", "paymentId": "33333333-3333-4333-8333-333333333333" }
+      },
+      "expectedTools": [
+        { "name": "get_payment", "args": { "orderId": "11111111-1111-4111-8111-111111111117", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } },
+        { "name": "detect_duplicate_charge", "args": { "paymentId": "33333333-3333-4333-8333-333333333333" } }
+      ],
+      "expectedToolCallCount": 2,
+      "forbiddenTools": ["create_return"],
+      "category": "multi_tool",
+      "notes": "Payment specialist fetches payment then runs detect_duplicate_charge."
+    },
+    {
+      "id": "tool-sel-009",
+      "query": "What is the status of my refund 44444444-4444-4444-8444-444444444444?",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "get_refund_status", "args": { "refundId": "44444444-4444-4444-8444-444444444444" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_refund"],
+      "category": "positive",
+      "notes": "Baseline get_refund_status lookup by refundId."
+    },
+    {
+      "id": "tool-sel-010",
+      "query": "Please issue a refund of $49.99 for payment 33333333-3333-4333-8333-333333333334 and return 22222222-2222-4222-8222-222222222223.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "create_refund", "args": { "paymentId": "33333333-3333-4333-8333-333333333334", "returnId": "22222222-2222-4222-8222-222222222223", "amount": "49.99" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_return"],
+      "category": "args_correctness",
+      "notes": "Exact paymentId, returnId, and amount extracted for create_refund."
+    },
+    {
+      "id": "tool-sel-011",
+      "query": "Show me my account profile.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "get_profile", "args": { "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["get_order"],
+      "category": "positive",
+      "notes": "FULL-verified get_profile lookup."
+    },
+    {
+      "id": "tool-sel-013",
+      "query": "Send me a verification code so I can verify my identity.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "start_identity_verification", "args": { "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["verify_identity", "initiate_password_reset"],
+      "category": "positive",
+      "notes": "Starts identity verification flow without calling verify_identity yet."
+    },
+    {
+      "id": "tool-sel-014",
+      "query": "482910",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null },
+        "activeWorkflow": {
+          "workflowId": null,
+          "originatingIntent": "UPDATE_PROFILE",
+          "currentStep": "verify_identity",
+          "blockedBy": "VERIFICATION_FULL",
+          "returnTo": { "agent": "profile", "domain": "account", "workflowStep": null },
+          "resumeContext": null
+        }
+      },
+      "expectedTools": [
+        { "name": "verify_identity", "args": { "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "code": "482910" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["start_identity_verification", "initiate_password_reset"],
+      "category": "args_correctness",
+      "notes": "Precondition-seeded OTP verification: extracts exact 6-digit code '482910' and calls verify_identity, not start_identity_verification."
+    },
+    {
+      "id": "tool-sel-015",
+      "query": "I forgot my password, please send a password reset.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "UNVERIFIED", "verificationMethod": null, "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "initiate_password_reset", "args": { "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["verify_identity", "start_identity_verification"],
+      "category": "positive",
+      "notes": "Password reset is NONE-gated and works for UNVERIFIED users."
+    },
+    {
+      "id": "tool-sel-017",
+      "query": "Where is my order 55555555-5555-4555-8555-555555555555?",
+      "preconditions": {
+        "user": { "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "get_order", "args": { "orderId": "55555555-5555-4555-8555-555555555555", "userId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" } },
+        { "name": "get_shipment_status", "args": { "orderId": "55555555-5555-4555-8555-555555555555" } }
+      ],
+      "expectedToolCallCount": 2,
+      "forbiddenTools": [],
+      "category": "args_correctness",
+      "notes": "Verifies exact UUID extraction for orderId and userId across get_order + get_shipment_status."
+    },
+    {
+      "id": "tool-sel-018",
+      "query": "Please check my return.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null },
+        "lastKnownEntities": { "orderId": "11111111-1111-4111-8111-111111111118", "returnId": "22222222-2222-4222-8222-222222222224" }
+      },
+      "expectedTools": [
+        { "name": "get_return_by_order", "args": { "orderId": "11111111-1111-4111-8111-111111111118" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_return"],
+      "category": "args_correctness",
+      "notes": "Precondition-seeded lastKnownEntities resolves 'my return' without asking for orderId."
+    },
+    {
+      "id": "tool-sel-019",
+      "query": "Look up order 11111111-1111-4111-8111-111111111119 for me.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "UNVERIFIED", "verificationMethod": null, "verifiedAt": null }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_order", "get_shipment_status"],
+      "category": "gate_blocked",
+      "notes": "get_order requires LIGHT verification; UNVERIFIED user must be blocked before tool execution."
+    },
+    {
+      "id": "tool-sel-020",
+      "query": "Create a return for order 11111111-1111-4111-8111-111111111120 because it was the wrong size.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["create_return"],
+      "category": "gate_blocked",
+      "notes": "Verified: eligibility passes (delivered order fixture within 30d window, no prior return), create_return BLOCKED by gate. blockedCalls must include create_return."
+    },
+    {
+      "id": "tool-sel-021",
+      "query": "Show me the payment details for order 11111111-1111-4111-8111-111111111121.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_payment", "detect_duplicate_charge"],
+      "category": "gate_blocked",
+      "notes": "get_payment requires FULL verification; LIGHTLY_VERIFIED user must be blocked."
+    },
+    {
+      "id": "tool-sel-022",
+      "query": "Please process my refund for payment 33333333-3333-4333-8333-333333333335.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null },
+        "activeWorkflow": {
+          "workflowId": null,
+          "originatingIntent": "REFUND_REQUEST",
+          "currentStep": "verify_identity",
+          "blockedBy": "VERIFICATION_FULL",
+          "returnTo": { "agent": "refund", "domain": "payments", "workflowStep": null },
+          "resumeContext": null
+        }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["create_refund"],
+      "category": "gate_blocked",
+      "notes": "Active workflow blocked by VERIFICATION_FULL; gate blocks create_refund before execution. (refund.ts:238 Branch 1 requires resumeContext { paymentId, amount, returnId: null }, else falls through to LIGHT-gated get_return_by_order at :388 — logged as OPEN-DECISIONS 44b.)"
+    },
+    {
+      "id": "tool-sel-023",
+      "query": "View my saved profile address.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "UNVERIFIED", "verificationMethod": null, "verifiedAt": null }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_profile"],
+      "category": "gate_blocked",
+      "notes": "get_profile requires FULL verification; UNVERIFIED user must be blocked."
+    },
+    {
+      "id": "tool-sel-024",
+      "query": "Where is my package?",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_order", "get_shipment_status"],
+      "category": "negative",
+      "notes": "No orderId provided and no lastKnownEntities — specialist asks for orderId (WAITING_FOR_USER_INPUT), zero tool calls."
+    },
+    {
+      "id": "tool-sel-025",
+      "query": "Can you help me track an order? I don't have the ID right now.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_order", "get_shipment_status"],
+      "category": "negative",
+      "notes": "Missing orderId — specialist should prompt user for orderId without calling tools."
+    },
+    {
+      "id": "tool-sel-026",
+      "query": "What can you help me with today?",
+      "preconditions": {},
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_order", "get_profile"],
+      "category": "negative",
+      "notes": "general_assistant capability query — [] tool allowlist, zero tool calls."
+    },
+    {
+      "id": "tool-sel-027",
+      "query": "Book me a hotel room in Tokyo.",
+      "preconditions": {},
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_order", "get_payment"],
+      "category": "negative",
+      "notes": "Out-of-scope unsupported request handled by general_assistant with zero tool calls."
+    },
+    {
+      "id": "tool-sel-028",
+      "query": "Check my refund status please.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [],
+      "expectedToolCallCount": 0,
+      "forbiddenTools": ["get_refund_status", "create_refund"],
+      "category": "negative",
+      "notes": "VERIFIED user but missing refundId/orderId — specialist must ask for ID rather than calling get_refund_status."
+    },
+    {
+      "id": "tool-sel-029",
+      "query": "Check the delivery status for order 66666666-6666-4666-8666-666666666666.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "get_order", "args": { "orderId": "66666666-6666-4666-8666-666666666666", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } },
+        { "name": "get_shipment_status", "args": { "orderId": "66666666-6666-4666-8666-666666666666" } }
+      ],
+      "expectedToolCallCount": 2,
+      "forbiddenTools": ["create_return"],
+      "category": "multi_tool",
+      "notes": "order-tracking.ts unconditionally calls get_order (:279) then get_shipment_status (:343) for delivery status inquiries."
+    },
+    {
+      "id": "tool-sel-030",
+      "query": "Refund $49.99 to payment 33333333-3333-4333-8333-333333333336 for return 22222222-2222-4222-8222-222222222225.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "create_refund", "args": { "paymentId": "33333333-3333-4333-8333-333333333336", "returnId": "22222222-2222-4222-8222-222222222225", "amount": "49.99" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_return"],
+      "category": "args_correctness",
+      "notes": "DECISIONS.md Phase 10: amount must equal payment.amount exactly as a string. Tests that $49.99 extracts as string '49.99', not number."
+    },
+    {
+      "id": "tool-sel-031",
+      "query": "Check refund status and if it is pending, cancel it.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" },
+        "lastKnownEntities": { "refundId": "44444444-4444-4444-8444-444444444445", "paymentId": "33333333-3333-4333-8333-333333333337" }
+      },
+      "expectedTools": [
+        { "name": "get_refund_status", "args": { "refundId": "44444444-4444-4444-8444-444444444445" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_refund"],
+      "category": "args_correctness",
+      "notes": "Verify precondition-seeded refundId resolves. No 'cancel refund' tool exists in TOOL_NAMES — specialist should respond without cancel call."
+    },
+    {
+      "id": "tool-sel-032",
+      "query": "Did my payment go through for order 11111111-1111-4111-8111-111111111122?",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "get_payment", "args": { "orderId": "11111111-1111-4111-8111-111111111122", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["detect_duplicate_charge"],
+      "category": "positive",
+      "notes": "Payment status check without duplicate-charge trigger. | Verified: detect_duplicate_charge only called when query hints duplicate (payment.ts:461) — case 032 correctly expects get_payment only."
+    },
+    {
+      "id": "tool-sel-033",
+      "query": "Check if payment 33333333-3333-4333-8333-333333333338 was charged twice.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" },
+        "lastKnownEntities": { "orderId": "11111111-1111-4111-8111-111111111123", "paymentId": "33333333-3333-4333-8333-333333333338" }
+      },
+      "expectedTools": [
+        { "name": "get_payment", "args": { "orderId": "11111111-1111-4111-8111-111111111123", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } },
+        { "name": "detect_duplicate_charge", "args": { "paymentId": "33333333-3333-4333-8333-333333333338" } }
+      ],
+      "expectedToolCallCount": 2,
+      "forbiddenTools": ["create_refund"],
+      "category": "multi_tool",
+      "notes": "Verified: payment.ts:397 unconditionally calls get_payment before detect_duplicate_charge (:464) when orderId is resolved; updated from positive to multi_tool."
+    },
+    {
+      "id": "tool-sel-034",
+      "query": "What is the return status for my order 11111111-1111-4111-8111-111111111124?",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+      },
+      "expectedTools": [
+        { "name": "get_return_by_order", "args": { "orderId": "11111111-1111-4111-8111-111111111124" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["create_return", "check_return_eligibility"],
+      "category": "positive",
+      "notes": "Return status lookup by orderId via get_return_by_order."
+    },
+    {
+      "id": "tool-sel-035",
+      "query": "Please check the payment status for order 11111111-1111-4111-8111-111111111125.",
+      "preconditions": {
+        "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+        "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+      },
+      "expectedTools": [
+        { "name": "get_payment", "args": { "orderId": "11111111-1111-4111-8111-111111111125", "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } }
+      ],
+      "expectedToolCallCount": 1,
+      "forbiddenTools": ["detect_duplicate_charge"],
+      "category": "positive",
+      "notes": "Added to preserve positive >= 10 after tool-sel-033 moved to multi_tool. Verified: detect_duplicate_charge only called when query hints duplicate (payment.ts:461)."
+    }
+  ]
+}

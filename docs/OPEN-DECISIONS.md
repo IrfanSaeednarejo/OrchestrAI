@@ -214,3 +214,33 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **42h** — Add a regression test that fails if `taxonomy.ts` `ALL_INTENTS` and classifier prompt intent labels diverge.
 
     **Gate:** Owner approval required before any Phase 42 code change. Acceptance test: re-run `routing-eval-v1` with fixed classifier; intent accuracy target ≥ 90% (specialist accuracy target ≥ 87.2% — do not regress).
+
+
+43. [OPEN 2026-12-03, Phase 41.2 Gate 1b] **Three TOOL_NAMES Not Gated-Called by Any Specialist**:
+
+    Discovered during Phase 41.2 Gate 1b. `TOOL_NAMES` declares 16 tools, but only 13 are invoked via `gatedExecuteTool` in specialist code:
+
+    - `search_knowledge` — specialists call `retrieveKnowledge()` directly, bypassing the gate. This means retrieval is not subject to the ALLOWED/BLOCKED/DENIED gate contract.
+    - `update_profile` — Phase 26 redesigned profile updates via a 4-step state machine and REST endpoints (`PUT /api/profile/...`). The `update_profile` tool still exists in `TOOL_NAMES` and the gate allowlist, but is not invoked by the profile specialist node.
+    - `get_return_status` — `returns.ts:313` calls `get_return_by_order` instead. `get_return_status` is in TOOL_NAMES and allowlist but unused at runtime.
+
+    **Phase 42 investigation (owner decides direction):**
+    - **43a** — For `search_knowledge`: is the direct-call bypass intentional (performance) or drift? If intentional, exclude from tool-selection eval scope permanently. If drift, route through `gatedExecuteTool`.
+    - **43b** — For `update_profile`: is the tool deprecated? If yes, remove from `TOOL_NAMES` and allowlist. If not, wire it into the profile specialist state machine's final step.
+    - **43c** — For `get_return_status`: does it have a use case? If not, remove. If yes, identify the flow it should be called from.
+    - **43d** — Consider a source-scanning test (like the identity-update boundary test in DECISIONS.md) that fails if a tool exists in TOOL_NAMES but has zero gatedExecuteTool call sites in specialist code. This is the "declaration vs reality" drift detector.
+
+    **Gate:** Owner approval required before any Phase 42 code change.
+
+
+44. [OPEN 2026-12-03, Phase 41.2 Gate 2c] **Refund Flow Routing & Args Extraction Issues**:
+
+    Discovered during Phase 41.2 Gate 2c. Real specialist bugs (unrelated to test data contamination):
+
+    - **44a** — Case 010: "issue a refund of $49.99 for payment X and return Y" → refund specialist called `get_return_by_order` instead of `create_refund`. Query clearly identifies both paymentId and returnId but flow went through return-lookup path. Investigate refund.ts routing logic.
+    - **44b** — Case 022: "process my refund for payment X" with activeWorkflow.blockedBy='VERIFICATION_FULL' → called `get_return_by_order` (LIGHT-gated) instead of attempting `create_refund` (FULL-gated, should BLOCK). Same root cause as 44a — refund flow not honoring resume workflow context.
+    - **44c** — Case 030: "Refund $49.99 to payment X for return Y" → WAITING_FOR_USER_INPUT, no tools called. Amount/paymentId/returnId not extracted from query. Investigate `extractRefundIntent` or equivalent.
+    - **44d** — Case 031: "Check refund status and if pending, cancel it" with `lastKnownEntities.refundId` → WAITING_FOR_USER_INPUT, no tools called. `refundId` from `lastKnownEntities` not resolved. Investigate refund.ts entity memory integration.
+    - **44e** — Case 033: "Check if payment X was charged twice" with `lastKnownEntities.orderId` → payment.ts ignores lastKnownEntities.orderId and runs `extractPaymentIntent(userText)`, extracting the paymentId `33333333-...38` as orderId. `get_payment` hits NOT_FOUND → detect_duplicate_charge never runs. Same root cause as 44a/d (entity extraction overriding context).
+
+    **Gate:** Owner approval required before any Phase 42 code change. All four are in `refund.ts`.
