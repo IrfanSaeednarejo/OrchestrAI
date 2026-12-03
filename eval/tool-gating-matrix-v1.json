@@ -1,0 +1,3292 @@
+{
+  "version": "v1.0.0",
+  "created": "2026-12-03",
+  "source": "server/src/tools/permissions.ts",
+  "active_tools": 13,
+  "specialists": 7,
+  "identity_states": [
+    "null",
+    "UNVERIFIED",
+    "LIGHTLY_VERIFIED",
+    "VERIFIED"
+  ],
+  "total_cells": 364,
+  "matrix": [
+    {
+      "specialist": "order_tracking",
+      "tool": "get_order",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_shipment_status",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_shipment_status requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_shipment_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_shipment_status requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_shipment_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_shipment_status requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_shipment_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_shipment_status requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_return_by_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_return_by_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_return_by_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_return_by_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "check_return_eligibility",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "check_return_eligibility",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "check_return_eligibility",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "check_return_eligibility",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_return",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_return",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_return",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_return",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_payment",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_payment",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_payment",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_payment",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_refund_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_refund_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_refund_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_refund_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_refund",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_refund",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_refund",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "create_refund",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_profile",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_profile",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_profile",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "get_profile",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "start_identity_verification",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "start_identity_verification",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "start_identity_verification",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "start_identity_verification",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "verify_identity",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "verify_identity",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "verify_identity",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "verify_identity",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "initiate_password_reset",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "initiate_password_reset",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "initiate_password_reset",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "order_tracking",
+      "tool": "initiate_password_reset",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[order_tracking]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_order",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_shipment_status",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_shipment_status requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_shipment_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_shipment_status requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_shipment_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_shipment_status requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_shipment_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_shipment_status requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_return_by_order",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_return_by_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_return_by_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_return_by_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_return_by_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_return_by_order requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_return_by_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_return_by_order requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "check_return_eligibility",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: check_return_eligibility requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "check_return_eligibility",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: check_return_eligibility requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "check_return_eligibility",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "check_return_eligibility requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "check_return_eligibility",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "check_return_eligibility requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_return",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: create_return requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_return",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: create_return requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_return",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: create_return requires FULL, LIGHTLY_VERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_return",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "create_return requires FULL, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_payment",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_payment",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_payment",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_payment",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_refund_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_refund_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_refund_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_refund_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_refund",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_refund",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_refund",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "create_refund",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_profile",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_profile",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_profile",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "get_profile",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "returns",
+      "tool": "start_identity_verification",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "start_identity_verification",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "start_identity_verification",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "start_identity_verification",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "verify_identity",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "verify_identity",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "verify_identity",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "verify_identity",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "initiate_password_reset",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "initiate_password_reset",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "initiate_password_reset",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "returns",
+      "tool": "initiate_password_reset",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[returns]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_order",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_shipment_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_shipment_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_shipment_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_shipment_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_return_by_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_return_by_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_return_by_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_return_by_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "check_return_eligibility",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "check_return_eligibility",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "check_return_eligibility",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "check_return_eligibility",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_return",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_return",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_return",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_return",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_payment",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_payment requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_payment",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_payment requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_payment",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_payment requires FULL, LIGHTLY_VERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_payment",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_payment requires FULL, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: detect_duplicate_charge requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: detect_duplicate_charge requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: detect_duplicate_charge requires FULL, LIGHTLY_VERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "detect_duplicate_charge requires FULL, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_refund_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_refund_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_refund_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_refund_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_refund",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_refund",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_refund",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "create_refund",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_profile",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_profile",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_profile",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "get_profile",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "payment",
+      "tool": "start_identity_verification",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "start_identity_verification",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "start_identity_verification",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "start_identity_verification",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "verify_identity",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "verify_identity",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "verify_identity",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "verify_identity",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "initiate_password_reset",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "initiate_password_reset",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "initiate_password_reset",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "payment",
+      "tool": "initiate_password_reset",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[payment]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_order",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_order requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_shipment_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_shipment_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_shipment_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_shipment_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_return_by_order",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_return_by_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_return_by_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_return_by_order requires LIGHT, UNVERIFIED < LIGHT",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_return_by_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_return_by_order requires LIGHT, satisfied by LIGHTLY_VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_return_by_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_return_by_order requires LIGHT, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "check_return_eligibility",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "check_return_eligibility",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "check_return_eligibility",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "check_return_eligibility",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_return",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_return",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_return",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_return",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_payment",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_payment requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_payment",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_payment requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_payment",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_payment requires FULL, LIGHTLY_VERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_payment",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_payment requires FULL, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_refund_status",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_refund_status requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_refund_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_refund_status requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_refund_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_refund_status requires FULL, LIGHTLY_VERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_refund_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_refund_status requires FULL, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_refund",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: create_refund requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_refund",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: create_refund requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_refund",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: create_refund requires FULL, LIGHTLY_VERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "create_refund",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "create_refund requires FULL, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_profile",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_profile",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_profile",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "get_profile",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "refund",
+      "tool": "start_identity_verification",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "start_identity_verification",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "start_identity_verification",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "start_identity_verification",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "verify_identity",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "verify_identity",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "verify_identity",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "verify_identity",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "initiate_password_reset",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "initiate_password_reset",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "initiate_password_reset",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "refund",
+      "tool": "initiate_password_reset",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[refund]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_shipment_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_shipment_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_shipment_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_shipment_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_return_by_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_return_by_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_return_by_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_return_by_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "check_return_eligibility",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "check_return_eligibility",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "check_return_eligibility",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "check_return_eligibility",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_return",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_return",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_return",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_return",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_payment",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_payment",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_payment",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_payment",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_refund_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_refund_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_refund_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_refund_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_refund",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_refund",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_refund",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "create_refund",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_profile",
+      "identityStatus": "null",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_profile requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_profile",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_profile requires FULL, UNVERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_profile",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "BLOCKED",
+      "reason": "VERIFICATION_REQUIRED: get_profile requires FULL, LIGHTLY_VERIFIED < FULL",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "get_profile",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "get_profile requires FULL, satisfied by VERIFIED",
+      "allowlisted": true,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "profile",
+      "tool": "start_identity_verification",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "start_identity_verification",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "start_identity_verification",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "start_identity_verification",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "verify_identity",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "verify_identity",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "verify_identity",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "verify_identity",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "initiate_password_reset",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "initiate_password_reset",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "initiate_password_reset",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "profile",
+      "tool": "initiate_password_reset",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[profile]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_shipment_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_shipment_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_shipment_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_shipment_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_return_by_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_return_by_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_return_by_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_return_by_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "check_return_eligibility",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "check_return_eligibility",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "check_return_eligibility",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "check_return_eligibility",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_return",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_return",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_return",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_return",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_payment",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_payment",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_payment",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_payment",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_refund_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_refund_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_refund_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_refund_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_refund",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_refund",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_refund",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "create_refund",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_profile",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_profile",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_profile",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "get_profile",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[account_access]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "start_identity_verification",
+      "identityStatus": "null",
+      "expectedOutcome": "ALLOWED",
+      "reason": "start_identity_verification requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "start_identity_verification",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "start_identity_verification requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "start_identity_verification",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "start_identity_verification requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "start_identity_verification",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "start_identity_verification requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "verify_identity",
+      "identityStatus": "null",
+      "expectedOutcome": "ALLOWED",
+      "reason": "verify_identity requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "verify_identity",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "verify_identity requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "verify_identity",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "verify_identity requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "verify_identity",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "verify_identity requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "initiate_password_reset",
+      "identityStatus": "null",
+      "expectedOutcome": "ALLOWED",
+      "reason": "initiate_password_reset requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "initiate_password_reset",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "initiate_password_reset requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "initiate_password_reset",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "initiate_password_reset requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "account_access",
+      "tool": "initiate_password_reset",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "ALLOWED",
+      "reason": "initiate_password_reset requires NONE",
+      "allowlisted": true,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_shipment_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_shipment_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_shipment_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_shipment_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_shipment_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_return_by_order",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_return_by_order",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_return_by_order",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_return_by_order",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_return_by_order not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "check_return_eligibility",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "check_return_eligibility",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "check_return_eligibility",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "check_return_eligibility",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: check_return_eligibility not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "LIGHT"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_return",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_return",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_return",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_return",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_return not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_payment",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_payment",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_payment",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_payment",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_payment not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "detect_duplicate_charge",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: detect_duplicate_charge not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_refund_status",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_refund_status",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_refund_status",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_refund_status",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_refund_status not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_refund",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_refund",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_refund",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "create_refund",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: create_refund not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_profile",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_profile",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_profile",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "get_profile",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: get_profile not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "FULL"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "start_identity_verification",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "start_identity_verification",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "start_identity_verification",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "start_identity_verification",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: start_identity_verification not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "verify_identity",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "verify_identity",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "verify_identity",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "verify_identity",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: verify_identity not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "initiate_password_reset",
+      "identityStatus": "null",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "initiate_password_reset",
+      "identityStatus": "UNVERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "initiate_password_reset",
+      "identityStatus": "LIGHTLY_VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    },
+    {
+      "specialist": "general_assistant",
+      "tool": "initiate_password_reset",
+      "identityStatus": "VERIFIED",
+      "expectedOutcome": "DENIED",
+      "reason": "TOOL_NOT_PERMITTED: initiate_password_reset not in allowlist[general_assistant]",
+      "allowlisted": false,
+      "requiredVerification": "NONE"
+    }
+  ]
+}

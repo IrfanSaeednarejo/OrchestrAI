@@ -1,0 +1,206 @@
+{
+  "metadata": {
+    "runAt": "2026-12-02T23:13:12.829Z",
+    "protocolVersion": "v1.0.0",
+    "scenarioCount": 3,
+    "errorCount": 0
+  },
+  "summary": {
+    "passedCount": 3,
+    "totalScenarios": 3,
+    "allPassed": true
+  },
+  "scenarios": [
+    {
+      "id": "restart-001",
+      "name": "Pattern C verification block (activeWorkflow + identity)",
+      "threadId": "699dac84-1223-4852-b2f0-d693b83f4dc9",
+      "passed": true,
+      "snapshotMatched": true,
+      "snapshotDiffs": [],
+      "turn1Status": "WAITING_FOR_USER_INPUT",
+      "turn2Status": "WAITING_FOR_USER_INPUT",
+      "resumeVerified": true,
+      "preRestartSnapshot": {
+        "workflowStatus": "WAITING_FOR_USER_INPUT",
+        "activeWorkflow": {
+          "workflowId": null,
+          "originatingIntent": "INITIATE_RETURN",
+          "currentStep": "create_return",
+          "blockedBy": "VERIFICATION_FULL",
+          "returnTo": {
+            "domain": "returns",
+            "agent": "returns",
+            "workflowStep": "create_return"
+          },
+          "resumeContext": {
+            "orderId": "da8bc98b-b54b-4a44-981f-3b6a3bcfea5a",
+            "reason": "arrived damaged"
+          }
+        },
+        "identity": {
+          "status": "LIGHTLY_VERIFIED",
+          "verificationMethod": "session",
+          "verifiedAt": null
+        },
+        "routing": {
+          "currentAgent": "returns",
+          "previousAgent": null,
+          "visitedAgents": [
+            "returns"
+          ],
+          "handoffCount": 0
+        },
+        "messagesLength": 2,
+        "pendingTask": null,
+        "lastKnownEntities": null
+      },
+      "postRestartSnapshot": {
+        "workflowStatus": "WAITING_FOR_USER_INPUT",
+        "activeWorkflow": {
+          "workflowId": null,
+          "originatingIntent": "INITIATE_RETURN",
+          "currentStep": "create_return",
+          "blockedBy": "VERIFICATION_FULL",
+          "returnTo": {
+            "domain": "returns",
+            "agent": "returns",
+            "workflowStep": "create_return"
+          },
+          "resumeContext": {
+            "orderId": "da8bc98b-b54b-4a44-981f-3b6a3bcfea5a",
+            "reason": "arrived damaged"
+          }
+        },
+        "identity": {
+          "status": "LIGHTLY_VERIFIED",
+          "verificationMethod": "session",
+          "verifiedAt": null
+        },
+        "routing": {
+          "currentAgent": "returns",
+          "previousAgent": null,
+          "visitedAgents": [
+            "returns"
+          ],
+          "handoffCount": 0
+        },
+        "messagesLength": 2,
+        "pendingTask": null,
+        "lastKnownEntities": null
+      }
+    },
+    {
+      "id": "restart-002",
+      "name": "Order clarification (pendingTask + WAITING_FOR_USER_INPUT)",
+      "threadId": "e4f289f7-6b3d-4bff-b365-89fd40738066",
+      "passed": true,
+      "snapshotMatched": true,
+      "snapshotDiffs": [],
+      "turn1Status": "WAITING_FOR_USER_INPUT",
+      "turn2Status": "COMPLETED",
+      "resumeVerified": true,
+      "preRestartSnapshot": {
+        "workflowStatus": "WAITING_FOR_USER_INPUT",
+        "activeWorkflow": null,
+        "identity": {
+          "status": "LIGHTLY_VERIFIED",
+          "verificationMethod": "session",
+          "verifiedAt": null
+        },
+        "routing": {
+          "currentAgent": "order_tracking",
+          "previousAgent": null,
+          "visitedAgents": [
+            "order_tracking"
+          ],
+          "handoffCount": 0
+        },
+        "messagesLength": 2,
+        "pendingTask": {
+          "specialist": "order_tracking",
+          "awaitingField": "orderId"
+        },
+        "lastKnownEntities": null
+      },
+      "postRestartSnapshot": {
+        "workflowStatus": "WAITING_FOR_USER_INPUT",
+        "activeWorkflow": null,
+        "identity": {
+          "status": "LIGHTLY_VERIFIED",
+          "verificationMethod": "session",
+          "verifiedAt": null
+        },
+        "routing": {
+          "currentAgent": "order_tracking",
+          "previousAgent": null,
+          "visitedAgents": [
+            "order_tracking"
+          ],
+          "handoffCount": 0
+        },
+        "messagesLength": 2,
+        "pendingTask": {
+          "specialist": "order_tracking",
+          "awaitingField": "orderId"
+        },
+        "lastKnownEntities": null
+      }
+    },
+    {
+      "id": "restart-003",
+      "name": "Multi-turn context (lastKnownEntities.orderId)",
+      "threadId": "c4b9a6b3-bc2a-4faf-9f46-a70999bef58e",
+      "passed": true,
+      "snapshotMatched": true,
+      "snapshotDiffs": [],
+      "turn1Status": "WAITING_FOR_USER_INPUT",
+      "turn2Status": "COMPLETED",
+      "resumeVerified": true,
+      "preRestartSnapshot": {
+        "workflowStatus": "WAITING_FOR_USER_INPUT",
+        "activeWorkflow": null,
+        "identity": {
+          "status": "LIGHTLY_VERIFIED",
+          "verificationMethod": "session",
+          "verifiedAt": null
+        },
+        "routing": {
+          "currentAgent": "general_assistant",
+          "previousAgent": null,
+          "visitedAgents": [
+            "general_assistant"
+          ],
+          "handoffCount": 0
+        },
+        "messagesLength": 2,
+        "pendingTask": null,
+        "lastKnownEntities": {
+          "orderId": "da8bc98b-b54b-4a44-981f-3b6a3bcfea5a"
+        }
+      },
+      "postRestartSnapshot": {
+        "workflowStatus": "WAITING_FOR_USER_INPUT",
+        "activeWorkflow": null,
+        "identity": {
+          "status": "LIGHTLY_VERIFIED",
+          "verificationMethod": "session",
+          "verifiedAt": null
+        },
+        "routing": {
+          "currentAgent": "general_assistant",
+          "previousAgent": null,
+          "visitedAgents": [
+            "general_assistant"
+          ],
+          "handoffCount": 0
+        },
+        "messagesLength": 2,
+        "pendingTask": null,
+        "lastKnownEntities": {
+          "orderId": "da8bc98b-b54b-4a44-981f-3b6a3bcfea5a"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "version": "v1.0.0",
+  "created": "2026-12-03",
+  "status": "SCHEMA_ONLY_GATE_1E",
+  "rubric": "eval/e2e-rubric-v1.md",
+  "target_case_count": "20-30",
+  "stratification_minimums": {
+    "COMPLETED": 3,
+    "WAITING_FOR_USER_INPUT": 4,
+    "ESCALATED": 3
+  },
+  "schema": {
+    "id": "string (e.g., e2e-001)",
+    "turns": [
+      {
+        "query": "string (user message for this turn)",
+        "preconditions": "object (optional ConversationState seed on Turn 1)"
+      }
+    ],
+    "expectedOutcome": "COMPLETED | WAITING_FOR_USER_INPUT | ESCALATED",
+    "domain": "order_tracking | returns | payment | refund | profile | account_access | general_assistant | cross_domain",
+    "passCriteria": [
+      "string (3-5 explicit binary pass/fail assertions grounded in e2e-rubric-v1.md)"
+    ],
+    "notes": "string (distinguishes this scenario from 41.2 tool-selection cases)"
+  },
+  "cases": []
+}

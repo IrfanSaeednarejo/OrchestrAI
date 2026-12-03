@@ -3,6 +3,9 @@
 Last verified suite figure reported: Server 799 passing (21 skipped), Client 150/150 passing (949 total passing). Server baseline test count: 647. Client baseline test count: 144.
 
 ## Phase state
+- Phase 41.3 Tool Gating Matrix: 364/364 cells verified (100%); no gate.ts/permissions.ts changes needed.
+- Phase 41.4 Checkpoint/Resume: 3/3 restart scenarios preserve full ConversationState (100%).
+- Phase 41.5 Gate 1e: Judge model = gemini-3.5-flash-lite (3.5-pro 404); rubric + dataset schema approved; case data + judge prompt pending.
 - Phases 1-23: COMPLETE and signed off.
 - Phase 24 (Stabilization): COMPLETE on branch `phase/23-stabilization`.
 - Phase 25 (Conversational Routing & Memory Overhaul): COMPLETE on branch `phase/24-conversational-routing`.

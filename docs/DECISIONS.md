@@ -446,3 +446,33 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Known dataset issue — case 020:** `expectedToolCallCount: 0` but the correct behavior is 1 operational ALLOWED call (`check_return_eligibility` LIGHT-gated) followed by `create_return` BLOCKED (FULL-gated). The gate fires correctly (`blocked=1`). Correcting this case would yield 27/32 = 84.4%. Logged for 41.2 iteration or Phase 42 verification, not fixed at Gate 2c to preserve measurement-artifact consistency.
 - **Phase 42 backlog added:** items 44a–e, all in `refund.ts` and `payment.ts`. Bug cluster is "entity/context extraction in refund/payment flow not honoring query text or lastKnownEntities."
 - **Files:** `eval/tool-selection-eval-v1.json` (32 cases, 13 active tools), `server/scripts/run-tool-selection-eval.ts`, `benchmarks/results/tool-selection-eval-v1-2026-12-02.json`.
+
+
+---
+
+## Phase 41.3 — Tool Gating Matrix (2026-12-03)
+
+- **Verdict:** PASS. 364/364 cells match expected outcome (100%).
+- **Matrix scope:** 7 specialists × 13 active gated tools × 4 identity states = 364 cells.
+- **Outcome distribution:** 37 ALLOWED, 39 BLOCKED, 288 DENIED. Matches permissions.ts allowlist + requiredVerification exactly.
+- **Verification:** `evaluateGate` matches expected outcome for every cell. No `gate.ts` or `permissions.ts` modifications needed.
+- **Re-runnability:** matrix + runner are versioned artifacts; any `permissions.ts` change requires regenerating `eval/tool-gating-matrix-v1.json` and re-running.
+- **Files:** `eval/tool-gating-matrix-v1.json`, `server/scripts/run-tool-gating-matrix.ts`, `benchmarks/results/tool-gating-matrix-v1-2026-12-02.json`.
+
+## Phase 41.4 — Checkpoint/Resume (2026-12-03)
+
+- **Verdict:** PASS. 3/3 scenarios preserve full `ConversationState` across simulated process restart (100%).
+- **Scenarios:** Pattern C verification block (restart-001), order clarification pendingTask (restart-002), multi-turn lastKnownEntities context (restart-003).
+- **Restart mechanism:** real `pg.Pool` closed, new `pg.Pool` opened, new `PostgresSaver(pool)` constructed, new `buildParentGraph(saver)` compiled. Genuine process death simulation — not a mock.
+- **State fields verified preserved:** `activeWorkflow`, `identity`, `routing.{currentAgent, visitedAgents, handoffCount}`, `messages.length`, `pendingTask`, `lastKnownEntities`, `workflowStatus`. Zero divergences across the restart boundary.
+- **Resume verification:** post-restart turn 2 executes and reaches expected terminal state (restart-001 stays WAITING for verification code — expected; restart-002/003 complete).
+- **Cleanup:** `saver.deleteThread(threadId)` + reverse-FK row deletes in `finally`. Zero residual test data.
+- **Files:** `eval/restart-protocol-v1.md`, `server/scripts/run-restart-protocol.ts`, `benchmarks/results/restart-protocol-v1-2026-12-02.json`.
+
+## Phase 41.5 Gate 1e — Judge Model & Rubric (2026-12-03)
+
+- **Judge model:** `gemini-3.5-pro` returned 404 NOT_FOUND (same generation-deprecation pattern as Phase 40-B Bug 4). Fallback `gemini-3.5-flash-lite` confirmed working via one-line `generateContent` probe. Judge model is **`gemini-3.5-flash-lite`**.
+- **Rubric:** `eval/e2e-rubric-v1.md` — binary PASS/FAIL scoring (not 1-5 Likert, to make ≥85% human agreement achievable), terminal-state criteria (COMPLETED, WAITING_FOR_USER_INPUT, ESCALATED), automatic disqualifiers (tool-result contradiction, internal identifier leakage, ungrounded policy fabrication).
+- **Human calibration protocol:** 10-case stratified spot-check (3 COMPLETED, 4 WAITING_FOR_USER_INPUT, 3 ESCALATED). Agreement `(10-disagreements)/10 >= 0.85`. ≤1 disagreement passes; ≥2 fails → rubric rework, no re-sampling.
+- **Pending before Gate 2e:** dataset case data (20-30 cases) + judge prompt text, both requiring owner review before execution.
+- **Files:** `eval/e2e-rubric-v1.md`, `eval/e2e-dataset-v1.json` (schema only at Gate 1e).
