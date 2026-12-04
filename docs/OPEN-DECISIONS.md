@@ -199,7 +199,7 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **Resolution:** Closed by Phase 40-C.3 (`server/src/knowledge/scoped-retrieval-with-gate.test.ts`, 9/9 passing, covering `T3`–`T11`).
 
 
-42. [OPEN 2026-12-02, Phase 41.1 Gate 2a] **Taxonomy Enforcement & Classifier Hardening**:
+42. [RESOLVED-42.4 2026-12-04] **Taxonomy Enforcement & Classifier Hardening**:
 
     Discovered during Phase 41.1 Gate 2a. The intent taxonomy in `taxonomy.ts` is not enforced; classifier outputs free-form intent strings. Specialist routing (dispatch) is unaffected because it validates on `z.enum(SPECIALIST_IDS)`.
 
@@ -213,10 +213,10 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **42g** — `classifier.test.ts`: mock outputs must validate against `z.enum(ALL_INTENTS)` so drift can't reappear silently.
     - **42h** — Add a regression test that fails if `taxonomy.ts` `ALL_INTENTS` and classifier prompt intent labels diverge.
 
-    **Gate:** Owner approval required before any Phase 42 code change. Acceptance test: re-run `routing-eval-v1` with fixed classifier; intent accuracy target ≥ 90% (specialist accuracy target ≥ 87.2% — do not regress).
+    **Resolution:** Closed in Phase 42.4 (`b319bc8`). `classifier.ts` enforces `z.enum(ALL_INTENTS)` and enumerates all 23 intents; `taxonomy.ts` `isGreetingMessage` updated; `parent-graph.ts:262` emits `'VERIFY_ACCOUNT'`; `42f` resolved as out-of-scope redirect (`general_assistant / UNSUPPORTED_REQUEST`); `classifier.test.ts` adds `42g` + `42h`. Re-run `routing-eval-v1` (40 cases): **`specialistAccuracy = 100.0%` (`40/40`)**, **`intentAccuracy = 92.5%` (`37/40`)**, `errorCount = 0`.
 
 
-43. [OPEN 2026-12-03, Phase 41.2 Gate 1b] **Three TOOL_NAMES Not Gated-Called by Any Specialist**:
+43. [RESOLVED-42.5 2026-12-04] **Three TOOL_NAMES Not Gated-Called by Any Specialist**:
 
     Discovered during Phase 41.2 Gate 1b. `TOOL_NAMES` declares 16 tools, but only 13 are invoked via `gatedExecuteTool` in specialist code:
 
@@ -230,10 +230,10 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **43c** — For `get_return_status`: does it have a use case? If not, remove. If yes, identify the flow it should be called from.
     - **43d** — Consider a source-scanning test (like the identity-update boundary test in DECISIONS.md) that fails if a tool exists in TOOL_NAMES but has zero gatedExecuteTool call sites in specialist code. This is the "declaration vs reality" drift detector.
 
-    **Gate:** Owner approval required before any Phase 42 code change.
+    **Resolution:** Closed in Phase 42.5. `search_knowledge` (`43a`), `update_profile` (`43b`), and `get_return_status` (`43c`) retained in `TOOL_NAMES` (preserving the locked 16-tool contract) as explicitly documented non-gated exceptions; `server/src/tools/tool-usage-boundary.test.ts` (`43d`) enforces that all 13 active tools have `>= 1` `gatedExecuteTool` call site in specialist code. `run-tool-gating-matrix.ts` verified `364/364 = 100.0%`.
 
 
-44. [OPEN 2026-12-03, Phase 41.2 Gate 2c] **Refund Flow Routing & Args Extraction Issues**:
+44. [RESOLVED-42.1 2026-12-04] **Refund Flow Routing & Args Extraction Issues**:
 
     Discovered during Phase 41.2 Gate 2c. Real specialist bugs (unrelated to test data contamination):
 
@@ -245,10 +245,10 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **44f** — Case e2e-011: "process my refund for approved return" → refund specialist refused because order not marked delivered. Same cluster as 44a — refund flow requires delivery state not checked by create_refund contract.
     - **44g** — Case e2e-024: "check return status and issue refund" (cross-domain) → WAITING instead of COMPLETED. Cross-domain return→refund handoff doesn't complete when return is approved but refund not initiated. Same 44a cluster.
 
-    **Gate:** Owner approval required before any Phase 42 code change. All four are in `refund.ts`.
+    **Resolution:** Closed in Phase 42.1 (`666109f`). Fixed `refund.ts` (`44a–d`, `44g`), `payment.ts` (`44e`), `returns.ts` (`44f`, `44g`), `tool-sel-020`, and `run-e2e-eval.ts` `008`/`009` fixtures. Re-run `tool-selection-eval-v1` (32 cases): **`overallAccuracy = 100.0%` (`32/32`)**, **`argsAccuracy = 100.0%` (`6/6`)**, **`forbiddenPassRate = 100.0%`**, `errorCount = 0`.
 
 
-45. [OPEN 2026-12-03, Phase 41.5 Gate 2e] **Premature Commitment Before Verification Block**:
+45. [RESOLVED-42.2 2026-12-04] **Premature Commitment Before Verification Block**:
 
     Discovered during Phase 41.5 Gate 2e. Case e2e-007: "create return for order X" with `identity.status='LIGHTLY_VERIFIED'` → specialist (returns) claimed it would generate a prepaid shipping label **before** the identity verification gate fires. The gate eventually blocks `create_return` correctly (blocked=1), but the customer-facing message promises a label that never materializes.
 
@@ -257,10 +257,10 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **45c** — Same pattern may exist in refund.ts, profile.ts (premature commitment in block flow).
     - **45d** — Case e2e-010: UNVERIFIED payment query → payment specialist responded "I can help you view the payment details... Let me look up that information for you right away" instead of prompting identity verification. Same pattern as 45a–c (premature commitment before gate fires).
 
-    **Gate:** Owner approval required before any Phase 42 code change.
+    **Resolution:** Closed in Phase 42.2 (`2804d8e`). Audited `returns.ts`, `payment.ts`, `refund.ts`, `profile.ts` (all invoke `createBlockedResponse` post-gate); hardened `general-assistant.ts` Instruction #6 against tool/lookup/label promises (`general-assistant.test.ts`, `payment.test.ts` `45d`).
 
 
-46. [OPEN 2026-12-03, Phase 41.5 Gate 2e] **Layaway Policy Query Misrouted to Payment Lookup**:
+46. [RESOLVED-42.3/42.4 2026-12-04] **Layaway Policy Query Misrouted to Payment Lookup**:
 
     Case e2e-020: "Do you offer a layaway payment plan for orders over $200?" → routed to `payment` specialist, which asked for an order ID instead of acknowledging the layaway question. Customer received a response that ignored the actual question.
 
@@ -271,4 +271,4 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **46c** — Should the Phase 40 abstention gate fire on this query and surface a clean "no grounded knowledge" response via the specialist? Verify the gate's integration with payment specialist's RAG path.
     - **46d** — Case e2e-006 has similar-but-different over-claim: "24-hour SLA" was stated but not grounded in the pass criteria scope. Audit specialist response generation for unverified promises.
 
-    **Gate:** Owner approval required before any Phase 42 code change.
+    **Resolution:** Closed in Phase 42.3 (`8bdf10d`) + Phase 42.4 (`b319bc8`). Added `isPaymentPolicyQuery` + `searchKnowledgeForSpecialist('payment', ...)` abstention path in `payment.ts` (`46b`/`46c`), tightened `returns.ts` response grounding (`46d`), and routed non-standard payment policies (`layaway`, `financing`, `bitcoin`, `crypto`) to `general_assistant / UNSUPPORTED_REQUEST` (`46a`) with abstention-safe Instruction #4. `e2e-020` and `e2e-025`..`027` all PASS.

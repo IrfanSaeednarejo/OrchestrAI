@@ -1,8 +1,9 @@
 # STATUS (update at the end of every step/phase)
 
-Last verified suite figure reported: Server 799 passing (21 skipped), Client 150/150 passing (949 total passing). Server baseline test count: 647. Client baseline test count: 144.
+Last verified suite figure reported: Server 812+ passing (21 skipped), Client 150/150 passing (962+ total passing). Server baseline test count: 647 (Phase 41 baseline: 799). Client baseline test count: 144.
 
 ## Phase state
+- Phase 42 (Agent Bug Fixes & Hardening): COMPLETE on branch `phase/42-agent-bug-fixes` (`42.1`–`42.5`, all 27 `OPEN-DECISIONS` items `42`–`46` resolved). Routing `100.0%` specialist / `92.5%` intent (`40/40`), Tool Selection `100.0%` (`32/32`), Tool Gating `364/364` (`100%`), E2E `95.8%` (`23/24` on 24-case suite; `e2e-020` & `e2e-025`..`027` PASS on 27-case suite).
 - Phase 41.5 End-to-End: PASS. 83.3% pass rate (20/24), 100% judge-human agreement on 10-case spot-check. Phase 41 complete.
 - Phase 41.3 Tool Gating Matrix: 364/364 cells verified (100%); no gate.ts/permissions.ts changes needed.
 - Phase 41.4 Checkpoint/Resume: 3/3 restart scenarios preserve full ConversationState (100%).

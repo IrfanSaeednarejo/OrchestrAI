@@ -1,4 +1,4 @@
-# Phase 42 — Agent Bug Fixes & Hardening — PLAN (status: DRAFT)
+# Phase 42 — Agent Bug Fixes & Hardening — PLAN (status: DONE)
 
 ## 1. Goal and How It Fits the Architecture
 Phase 42 remediates the **27 open sub-items** (`OPEN-DECISIONS.md` items `42`–`46`) uncovered during Phase 41's measurement-only evaluation across routing (`41.1`), tool selection (`41.2`), tool gating (`41.3`), checkpoint/resume (`41.4`), and end-to-end task success (`41.5`). Fixing these defects resolves all 4 customer-facing E2E failures (`e2e-010`, `e2e-011`, `e2e-020`, `e2e-024`) and all 5 real tool-selection specialist bugs (`010`, `022`, `030`, `031`, `033`), enforces the locked intent taxonomy in `classifier.ts`, and reconciles dormant declarations in `TOOL_NAMES` — without altering the locked RAG threshold (`MIN_SIMILARITY = 0.60`), dense-only retrieval default, or Phase 40-B/C abstention gate.
