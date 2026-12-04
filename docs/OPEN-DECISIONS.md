@@ -242,5 +242,33 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **44c** — Case 030: "Refund $49.99 to payment X for return Y" → WAITING_FOR_USER_INPUT, no tools called. Amount/paymentId/returnId not extracted from query. Investigate `extractRefundIntent` or equivalent.
     - **44d** — Case 031: "Check refund status and if pending, cancel it" with `lastKnownEntities.refundId` → WAITING_FOR_USER_INPUT, no tools called. `refundId` from `lastKnownEntities` not resolved. Investigate refund.ts entity memory integration.
     - **44e** — Case 033: "Check if payment X was charged twice" with `lastKnownEntities.orderId` → payment.ts ignores lastKnownEntities.orderId and runs `extractPaymentIntent(userText)`, extracting the paymentId `33333333-...38` as orderId. `get_payment` hits NOT_FOUND → detect_duplicate_charge never runs. Same root cause as 44a/d (entity extraction overriding context).
+    - **44f** — Case e2e-011: "process my refund for approved return" → refund specialist refused because order not marked delivered. Same cluster as 44a — refund flow requires delivery state not checked by create_refund contract.
+    - **44g** — Case e2e-024: "check return status and issue refund" (cross-domain) → WAITING instead of COMPLETED. Cross-domain return→refund handoff doesn't complete when return is approved but refund not initiated. Same 44a cluster.
 
     **Gate:** Owner approval required before any Phase 42 code change. All four are in `refund.ts`.
+
+
+45. [OPEN 2026-12-03, Phase 41.5 Gate 2e] **Premature Commitment Before Verification Block**:
+
+    Discovered during Phase 41.5 Gate 2e. Case e2e-007: "create return for order X" with `identity.status='LIGHTLY_VERIFIED'` → specialist (returns) claimed it would generate a prepaid shipping label **before** the identity verification gate fires. The gate eventually blocks `create_return` correctly (blocked=1), but the customer-facing message promises a label that never materializes.
+
+    - **45a** — Investigate returns.ts: does the RAG-grounded response text promise actions (label generation, refund processing) before checking `activeWorkflow.blockedBy`?
+    - **45b** — If so, the response text should be generated **after** gate evaluation, not before.
+    - **45c** — Same pattern may exist in refund.ts, profile.ts (premature commitment in block flow).
+    - **45d** — Case e2e-010: UNVERIFIED payment query → payment specialist responded "I can help you view the payment details... Let me look up that information for you right away" instead of prompting identity verification. Same pattern as 45a–c (premature commitment before gate fires).
+
+    **Gate:** Owner approval required before any Phase 42 code change.
+
+
+46. [OPEN 2026-12-03, Phase 41.5 Gate 2e] **Layaway Policy Query Misrouted to Payment Lookup**:
+
+    Case e2e-020: "Do you offer a layaway payment plan for orders over $200?" → routed to `payment` specialist, which asked for an order ID instead of acknowledging the layaway question. Customer received a response that ignored the actual question.
+
+    **Context:** Phase 40-C.4 confirmed layaway is a `LEGITIMATE_HARD_NEGATIVE` — no layaway chunk exists in the corpus. The abstention gate correctly declines to provide policy. But the specialist asked for an order ID instead of explaining "I don't have that information."
+
+    - **46a** — Should router classify "do you offer layaway" as `general_assistant / UNSUPPORTED_REQUEST` rather than `payment / PAYMENT_INQUIRY`? (Layaway is not a payment method in our corpus; it's an out-of-scope policy question.)
+    - **46b** — Should payment specialist detect policy-only queries (no specific orderId/paymentId in query, no lastKnownEntities) and skip `get_payment`, instead returning an "I don't have that info, can I help with X/Y/Z" response?
+    - **46c** — Should the Phase 40 abstention gate fire on this query and surface a clean "no grounded knowledge" response via the specialist? Verify the gate's integration with payment specialist's RAG path.
+    - **46d** — Case e2e-006 has similar-but-different over-claim: "24-hour SLA" was stated but not grounded in the pass criteria scope. Audit specialist response generation for unverified promises.
+
+    **Gate:** Owner approval required before any Phase 42 code change.

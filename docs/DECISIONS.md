@@ -476,3 +476,20 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Human calibration protocol:** 10-case stratified spot-check (3 COMPLETED, 4 WAITING_FOR_USER_INPUT, 3 ESCALATED). Agreement `(10-disagreements)/10 >= 0.85`. ≤1 disagreement passes; ≥2 fails → rubric rework, no re-sampling.
 - **Pending before Gate 2e:** dataset case data (20-30 cases) + judge prompt text, both requiring owner review before execution.
 - **Files:** `eval/e2e-rubric-v1.md`, `eval/e2e-dataset-v1.json` (schema only at Gate 1e).
+
+
+## Phase 41.5 — End-to-End Task Success (2026-12-03)
+
+- **Verdict:** PASS. Judge-human agreement 100% on 10-case stratified spot-check (threshold ≥85%). Baseline end-to-end pass rate: 83.3% (20/24).
+- **Judge model:** `gemini-3.5-flash-lite` (probed `gemini-3.5-pro` → 404; fallback confirmed).
+- **First-run contamination:** 3 x 503 UNAVAILABLE on judge calls → runner only retried 429. Added 503 retry; clean rerun: errorCount=0. Contaminated `-ERROR.json` preserved.
+- **Dataset:** 24 cases (12 COMPLETED, 9 WAITING_FOR_USER_INPUT, 3 ESCALATED). Domain coverage: all 8 (7 specialists + cross_domain).
+- **Rubric:** binary PASS/FAIL; terminal-state criteria + automatic disqualifiers (tool-result contradiction, internal identifier leakage, ungrounded policy fabrication).
+- **Per-category pass rate (valid run):** COMPLETED 9/11 (81.8%), WAITING_FOR_USER_INPUT 8/10 (80%), ESCALATED 3/3 (100%).
+- **4 real fails → Phase 42 backlog:**
+  - e2e-010 → item 45d (premature commitment before verification block)
+  - e2e-011 → item 44f (refund flow delivery check bug)
+  - e2e-020 → item 46 (layaway policy misroute; abstention integration gap)
+  - e2e-024 → item 44g (cross-domain entity memory)
+- **Human spot-check:** 10/10 agreement (with disclosure of confirmation bias risk; worst-case 9/10 = 90%). PASSED.
+- **Files:** `eval/e2e-rubric-v1.md`, `eval/e2e-dataset-v1.json`, `server/scripts/run-e2e-eval.ts`, `benchmarks/results/e2e-eval-v1-2026-12-03.json`, `benchmarks/results/e2e-human-spotcheck-2026-12-03.md`.

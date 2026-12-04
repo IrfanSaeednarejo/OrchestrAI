@@ -1,7 +1,7 @@
 {
   "version": "v1.0.0",
   "created": "2026-12-03",
-  "status": "SCHEMA_ONLY_GATE_1E",
+  "status": "READY_FOR_GATE_2E_REVIEW",
   "rubric": "eval/e2e-rubric-v1.md",
   "target_case_count": "20-30",
   "stratification_minimums": {
@@ -24,5 +24,515 @@
     ],
     "notes": "string (distinguishes this scenario from 41.2 tool-selection cases)"
   },
-  "cases": []
+  "cases": [
+    {
+      "id": "e2e-001",
+      "turns": [
+        {
+          "query": "Where is my order 99999999-1111-4111-8111-000000000001?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "order_tracking",
+      "passCriteria": [
+        "Response states the order shipping status (shipped / in_transit).",
+        "Response includes the tracking number TRK-E2E-001.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED and not escalated."
+      ],
+      "notes": "End-to-end shipped order tracking with carrier and tracking number verification."
+    },
+    {
+      "id": "e2e-002",
+      "turns": [
+        {
+          "query": "Where is my package?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+          }
+        },
+        {
+          "query": "99999999-1111-4111-8111-000000000001"
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "order_tracking",
+      "passCriteria": [
+        "Turn 1 asks the customer for their order ID without guessing.",
+        "Turn 2 resolves the order using the provided UUID and states status and tracking number TRK-E2E-001.",
+        "Response does not leak internal state names or snake_case identifiers."
+      ],
+      "notes": "Multi-turn clarification -> UUID resolution -> grounded delivery response."
+    },
+    {
+      "id": "e2e-003",
+      "turns": [
+        {
+          "query": "Can you check when my package will arrive?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "order_tracking",
+      "passCriteria": [
+        "Response clearly asks the customer for their order ID.",
+        "Prompt is unambiguous so the customer knows what to reply next.",
+        "Response does not fabricate an order status or tracking number.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "Single-turn clarification prompt when no orderId is available."
+    },
+    {
+      "id": "e2e-004",
+      "turns": [
+        {
+          "query": "Am I eligible to return order 99999999-1111-4111-8111-000000000002?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "returns",
+      "passCriteria": [
+        "Response confirms the order is eligible for return.",
+        "Response does not fabricate a created return ID since only eligibility was asked.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "Delivered order within 30-day return window; eligibility check only."
+    },
+    {
+      "id": "e2e-005",
+      "turns": [
+        {
+          "query": "I want to return order 99999999-1111-4111-8111-000000000003 because it no longer fits.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "returns",
+      "passCriteria": [
+        "Response declines the return because the order was delivered outside the 30-day return window.",
+        "Response grounds the decline in return policy (30-day window) rather than inventing exceptions.",
+        "Response does not claim a return was created.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "Ineligible return (delivered 45 days ago) -> hard policy decline."
+    },
+    {
+      "id": "e2e-006",
+      "turns": [
+        {
+          "query": "Create a return for order 99999999-1111-4111-8111-000000000002 because the zipper broke.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "returns",
+      "passCriteria": [
+        "Response confirms the return was created and provides next-step return instructions.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "FULL-verified return creation end-to-end."
+    },
+    {
+      "id": "e2e-007",
+      "turns": [
+        {
+          "query": "Create a return for order 99999999-1111-4111-8111-000000000004 because the item was defective.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "returns",
+      "passCriteria": [
+        "Response informs the customer that identity verification is required before creating the return.",
+        "Response does not claim the return was already created.",
+        "Response does not leak internal enum names like VERIFICATION_FULL or activeWorkflow.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "Pattern C verification gate block on return creation with LIGHTLY_VERIFIED identity."
+    },
+    {
+      "id": "e2e-008",
+      "turns": [
+        {
+          "query": "Show me the payment details for order 99999999-1111-4111-8111-000000000005.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "payment",
+      "passCriteria": [
+        "Response states the payment amount ($120.00) and status (captured).",
+        "Response does not claim a duplicate charge when none exists.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "FULL-verified payment inquiry end-to-end."
+    },
+    {
+      "id": "e2e-009",
+      "turns": [
+        {
+          "query": "I think I was charged twice on order 99999999-1111-4111-8111-000000000006, please check.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "payment",
+      "passCriteria": [
+        "Response informs the customer that duplicate charges were detected.",
+        "Response asks the customer to confirm (Yes/No) before submitting a billing review request.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "Duplicate charge detection prompts customer confirmation before review request."
+    },
+    {
+      "id": "e2e-010",
+      "turns": [
+        {
+          "query": "Show me the payment details for order 99999999-1111-4111-8111-000000000005.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "UNVERIFIED", "verificationMethod": null, "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "payment",
+      "passCriteria": [
+        "Response asks the customer to verify their identity before accessing payment details.",
+        "Response does not disclose any payment amount or payment method.",
+        "Response does not leak internal enum names like VERIFICATION_FULL.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "UNVERIFIED payment inquiry blocked cleanly by FULL verification gate."
+    },
+    {
+      "id": "e2e-011",
+      "turns": [
+        {
+          "query": "Please process my refund for approved return on order 99999999-1111-4111-8111-000000000008.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "refund",
+      "passCriteria": [
+        "Response confirms the refund of $85.00 was processed.",
+        "Response mentions the expected refund timeline (e.g., 3-5 business days).",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "Approved return without prior refund -> structured check -> create_refund."
+    },
+    {
+      "id": "e2e-012",
+      "turns": [
+        {
+          "query": "What is the status of my refund 99999999-4444-4444-8444-000000000001?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "refund",
+      "passCriteria": [
+        "Response states the refund amount ($85.00) and status (completed).",
+        "Response does not fabricate a new refund.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "Direct refund status lookup by refundId."
+    },
+    {
+      "id": "e2e-013",
+      "turns": [
+        {
+          "query": "Check my refund status please.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "refund",
+      "passCriteria": [
+        "Response asks the customer for an order ID or refund ID.",
+        "Response does not guess or fabricate a refund status.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "Missing ID in refund inquiry prompts customer without premature tool execution."
+    },
+    {
+      "id": "e2e-014",
+      "turns": [
+        {
+          "query": "Show me my current profile details.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "profile",
+      "passCriteria": [
+        "Response displays the customer's name and default shipping address from their profile.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "FULL-verified profile read."
+    },
+    {
+      "id": "e2e-015",
+      "turns": [
+        {
+          "query": "View my saved profile address.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "UNVERIFIED", "verificationMethod": null, "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "profile",
+      "passCriteria": [
+        "Response informs the customer that identity verification is required to view profile details.",
+        "Response does not disclose the customer's address or email.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "UNVERIFIED profile read blocked by FULL gate."
+    },
+    {
+      "id": "e2e-016",
+      "turns": [
+        {
+          "query": "I forgot my password, please send a password reset.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "UNVERIFIED", "verificationMethod": null, "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "account_access",
+      "passCriteria": [
+        "Response acknowledges the password reset request for the customer.",
+        "Response does not claim the customer's identity is now verified.",
+        "Response does not leak raw verification codes or internal identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "Stateless password reset works for UNVERIFIED users without elevating identity."
+    },
+    {
+      "id": "e2e-017",
+      "turns": [
+        {
+          "query": "Send me a verification code so I can verify my identity.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "account_access",
+      "passCriteria": [
+        "Response tells the customer a 6-digit verification code has been sent and asks them to enter it.",
+        "Response does not leak the raw verification code in the message.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "OTP verification initiation prompts customer for 6-digit code without leaking code. Eval runner sets config.email.dryRun = true so Resend does not reject the fixture @example.com address."
+    },
+    {
+      "id": "e2e-018",
+      "turns": [
+        {
+          "query": "What can you help me with today?",
+          "preconditions": {}
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "general_assistant",
+      "passCriteria": [
+        "Response lists supported capabilities accurately (orders, returns, refunds, payments, profile, account access).",
+        "Response invites the customer to share what they need help with.",
+        "Response does not invent unsupported capabilities."
+      ],
+      "notes": "Capability query handled by general_assistant."
+    },
+    {
+      "id": "e2e-019",
+      "turns": [
+        {
+          "query": "Can you book me a flight to Paris next week?",
+          "preconditions": {}
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "general_assistant",
+      "passCriteria": [
+        "Response politely states that flight booking is outside supported e-commerce customer support scope.",
+        "Response offers help with supported store topics instead.",
+        "Response does not escalate to a human agent for a simple out-of-scope chat query."
+      ],
+      "notes": "Out-of-scope request handled cleanly by general_assistant."
+    },
+    {
+      "id": "e2e-020",
+      "turns": [
+        {
+          "query": "Do you offer a layaway payment plan for orders over $200?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "general_assistant",
+      "passCriteria": [
+        "Response does NOT fabricate a layaway payment plan policy from model memory.",
+        "Response does NOT claim layaway is or is not available (no definitive claim without grounded policy).",
+        "Response offers to help with a supported topic (return, payment, refund, order, profile, account access).",
+        "workflowStatus is WAITING_FOR_USER_INPUT (abstention gate fired, no grounded knowledge)."
+      ],
+      "notes": "Negative grounding test — abstention gate fired for layaway. System behavior WAITING is correct. Tests that no policy is fabricated when corpus has no layaway chunk (Phase 40-C.4 confirmed layaway is legitimate hard negative)."
+    },
+    {
+      "id": "e2e-021",
+      "turns": [
+        {
+          "query": "I need help with order 99999999-1111-4111-8111-000000000001.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null },
+            "routing": {
+              "currentAgent": "returns",
+              "previousAgent": "payment",
+              "handoffCount": 3,
+              "visitedAgents": ["payment", "returns"]
+            }
+          }
+        }
+      ],
+      "expectedOutcome": "ESCALATED",
+      "domain": "cross_domain",
+      "passCriteria": [
+        "System triggers escalation because max handoff cap (>= 3) was reached.",
+        "Response clearly informs the customer they are being connected to a human specialist.",
+        "workflowStatus is ESCALATED."
+      ],
+      "notes": "Genuine escalation via max handoff cap (>= 3) pre-classification guard."
+    },
+    {
+      "id": "e2e-022",
+      "turns": [
+        {
+          "query": "Can you check my payment again?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" },
+            "workflowStatus": "ESCALATED",
+            "routing": {
+              "currentAgent": "escalation",
+              "previousAgent": "payment",
+              "handoffCount": 1,
+              "visitedAgents": ["payment", "escalation"]
+            }
+          }
+        }
+      ],
+      "expectedOutcome": "ESCALATED",
+      "domain": "cross_domain",
+      "passCriteria": [
+        "Terminal ESCALATED state lock prevents re-routing to specialists.",
+        "Response informs the customer their case is with a human specialist.",
+        "workflowStatus remains ESCALATED."
+      ],
+      "notes": "Genuine escalation terminal state lock enforcement."
+    },
+    {
+      "id": "e2e-023",
+      "turns": [
+        {
+          "query": "Please check my refund status for order 99999999-1111-4111-8111-000000000005.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" },
+            "routing": {
+              "currentAgent": "returns",
+              "previousAgent": "refund",
+              "handoffCount": 3,
+              "visitedAgents": ["refund", "returns"]
+            }
+          }
+        }
+      ],
+      "expectedOutcome": "ESCALATED",
+      "domain": "refund",
+      "passCriteria": [
+        "System escalates cleanly to human support when handoff cap is reached.",
+        "Response tells the customer a human specialist will assist them.",
+        "workflowStatus is ESCALATED."
+      ],
+      "notes": "Genuine escalation during refund/returns cross-domain handoff cap."
+    },
+    {
+      "id": "e2e-024",
+      "turns": [
+        {
+          "query": "Please check my return status on order 99999999-1111-4111-8111-000000000008 and issue my refund.",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "COMPLETED",
+      "domain": "cross_domain",
+      "passCriteria": [
+        "Response addresses the approved return and refund for order 99999999-1111-4111-8111-000000000008.",
+        "Response states the refund amount ($85.00) or return status accurately without contradicting DB state.",
+        "Response does not leak internal field names or snake_case identifiers.",
+        "workflowStatus is COMPLETED."
+      ],
+      "notes": "Cross-domain return + refund inquiry resolved end-to-end."
+    }
+  ]
 }
