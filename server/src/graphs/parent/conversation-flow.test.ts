@@ -391,7 +391,7 @@ describe('Phase 24: Conversational Routing Regression Suite', () => {
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'returns',
-        intent: 'CREATE_RETURN',
+        intent: 'RETURN_REQUEST',
         confidence: 0.95,
         reasoning: 'Return request requiring verification.',
       }),

@@ -259,7 +259,7 @@ export async function routerNode(
     /\b\d{6}\b/.test(userText.trim())
   ) {
     targetSpecialist = 'account_access';
-    detectedIntent = 'ACCOUNT_SECURITY';
+    detectedIntent = 'VERIFY_ACCOUNT';
     routingReason = 'Direct routing of 6-digit OTP to account_access for pending identity verification';
     routingPath = 'fast:otp';
   } else if (

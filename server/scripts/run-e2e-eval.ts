@@ -186,7 +186,10 @@ function isRetryableMessage(text: string): boolean {
     lower.includes('resource_exhausted') ||
     lower.includes('503') ||
     lower.includes('unavailable') ||
-    lower.includes('no capacity available')
+    lower.includes('no capacity available') ||
+    lower.includes('fetch failed') ||
+    lower.includes('econnreset') ||
+    lower.includes('etimedout')
   );
 }
 

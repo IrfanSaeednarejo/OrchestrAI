@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { generateStructuredOutput, type LLMResult } from '../../agents/llm/client.js';
 import { SPECIALIST_IDS } from '../../tools/permissions.js';
+import { ALL_INTENTS } from './taxonomy.js';
 import type { LastKnownEntities, PendingTaskState } from '../../state/conversation-state.js';
 import { formatEntityContext, formatPendingTaskContext } from '../../agents/common/context.js';
 
@@ -15,7 +16,7 @@ import { formatEntityContext, formatPendingTaskContext } from '../../agents/comm
 
 export const IntentItemSchema = z.object({
   specialist: z.enum(SPECIALIST_IDS),
-  intent: z.string().min(1, 'intent must not be empty'),
+  intent: z.enum(ALL_INTENTS),
   confidence: z
     .number()
     .min(0, 'confidence must be >= 0')
@@ -27,7 +28,7 @@ export type IntentItem = z.infer<typeof IntentItemSchema>;
 
 export const ClassificationResultSchema = z.object({
   specialist: z.enum(SPECIALIST_IDS),
-  intent: z.string().min(1, 'intent must not be empty'),
+  intent: z.enum(ALL_INTENTS),
   confidence: z
     .number()
     .min(0, 'confidence must be >= 0')
@@ -50,7 +51,7 @@ export interface ClassifierContext {
 // Prompt Construction
 // ---------------------------------------------------------------------------
 
-function buildClassificationPrompt(
+export function buildClassificationPrompt(
   userMessage: string,
   context?: ClassifierContext
 ): string {
@@ -78,12 +79,29 @@ Specialists available:
 - account_access: Login issues, identity verification, password resets.
 - general_assistant: Greetings, capability inquiries ("what can you do?", "what else can you do?"), help, store chit-chat, unsupported requests.
 
-Contextual Guidance:
+Available intents by specialist (you MUST output one of these exact intent strings):
+- order_tracking: ORDER_STATUS, SHIPMENT_STATUS, ORDER_HISTORY
+- returns: RETURN_REQUEST, RETURN_STATUS, RETURN_ELIGIBILITY
+- payment: PAYMENT_INQUIRY, PAYMENT_ISSUE, DUPLICATE_CHARGE
+- refund: REFUND_REQUEST, REFUND_STATUS
+- profile: VIEW_PROFILE, UPDATE_PROFILE
+- account_access: PASSWORD_RESET, VERIFY_ACCOUNT, LOGIN_ISSUE
+- general_assistant: GREETING, CAPABILITY_QUERY, CHIT_CHAT, GENERAL_INQUIRY, UNSUPPORTED_REQUEST, CLARIFICATION_REQUIRED, UNKNOWN
+
+Contextual & Boundary Guidance:
 - If the customer refers to "this order", "that package", or "my return", use the Known Entities and Recent Transcript to determine the context.
 - If a specialist is currently awaiting specific information (Pending Task) and the user provides that info, continue with that specialist.
 - If the user changes topic away from a pending task (e.g. asking a profile question or capability question), route to the new specialist instead of forcing continuation.
 - If the user expresses multiple distinct intents in one message (e.g., "where is my order and can I return it?"), identify the primary intent for immediate execution and put at most one secondary intent in "secondaryIntents".
 - If the user message is a greeting or capability question ("hello", "what can you do?"), classify intent as "GREETING" or "CAPABILITY_QUERY" and specialist as "general_assistant".
+- If the user wants money back before returning an item (item not yet returned), classify as "returns" / "RETURN_REQUEST" (return-first, refund follows).
+- If the user reports duplicate or double charges (charged twice), classify as "payment" / "DUPLICATE_CHARGE" (payment owns duplicate detection; refund follows). For other billing/charge errors (charged for a cancelled order, declined/failed payment), classify as "payment" / "PAYMENT_ISSUE".
+- Within order_tracking: questions about delivery, arrival ("never arrived"), shipping, or carrier tracking are "SHIPMENT_STATUS"; general order lookup is "ORDER_STATUS".
+- Within general_assistant: "CAPABILITY_QUERY" is asking what you (the support assistant) can help with; general store/platform questions (e.g., mobile app vs website) are "GENERAL_INQUIRY"; vague single-word requests like "help" with no context are "CLARIFICATION_REQUIRED".
+- If the domain or action itself is ambiguous ("the one I bought", "help" with no specific topic and no Known Entities/Transcript context), classify as "general_assistant" / "CLARIFICATION_REQUIRED". By contrast, clear domain requests (e.g., "Where is my package?", "Show me my current profile details", "I think I was charged twice") MUST route to their domain specialist even if no ID is provided.
+- If the user asks to change their email address, classify as "general_assistant" / "UNSUPPORTED_REQUEST" (email change is out-of-scope; redirect).
+- If the user asks about non-standard payment methods or plans (layaway, financing, bitcoin, cryptocurrency), classify as "general_assistant" / "UNSUPPORTED_REQUEST".
+- If the user asks a specific domain question with an explicit entity (e.g., "show me payment details for order X"), classify by the domain ("payment" / "PAYMENT_INQUIRY"), NOT "general_assistant".
 
 Context:
 ${domainContext}
