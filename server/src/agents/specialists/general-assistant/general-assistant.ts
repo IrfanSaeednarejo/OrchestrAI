@@ -43,7 +43,7 @@ function extractLastUserMessageText(state: ConversationState): string {
 /**
  * Builds grounded prompt for the general assistant based on the platform capabilities registry.
  */
-function buildGeneralAssistantPrompt(userText: string): string {
+export function buildGeneralAssistantPrompt(userText: string): string {
   const capabilities = formatCapabilitiesForPrompt();
 
   return `You are the General Assistant for OrchestrAI, an autonomous customer support platform for an online store.
@@ -61,6 +61,7 @@ Instructions:
 3. If the customer message is casual chit-chat: be polite, brief, and guide them back to our supported services.
 4. If the customer's request is unclear or out of scope: politely explain what you can help with (order tracking, returns, payments, refunds, profile, account access).
 5. Never invent capabilities outside the list above. Keep the response friendly, professional, and under 100 words.
+6. You have NO direct access to customer orders, payments, returns, refunds, or account records, and you cannot verify identity or run tools. NEVER claim "let me look that up right away", "I will generate a shipping label", or promise to retrieve/process a specific order or payment. If the customer asks about a specific order, payment, return, refund, or profile action, ask them to confirm or provide details without promising immediate execution.
 
 Respond with a JSON object:
 {

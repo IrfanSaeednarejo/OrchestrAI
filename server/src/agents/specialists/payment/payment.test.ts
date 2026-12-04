@@ -468,5 +468,42 @@ describe('Payment Specialist Subgraph', () => {
         expect.anything()
       );
     });
+
+    it('45d: UNVERIFIED payment inquiry prompts identity verification without premature lookup promise', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          orderId: FIXTURE_ORDER_ID,
+          paymentId: null,
+          intent: 'payment_status',
+          confidence: 0.95,
+        }),
+      });
+
+      mockGated.mockResolvedValueOnce({
+        gate: {
+          outcome: 'BLOCKED' as const,
+          reason: 'VERIFICATION_REQUIRED' as const,
+          tool: 'get_payment',
+          specialist: 'payment' as const,
+          required: 'FULL' as const,
+          current: 'UNVERIFIED' as const,
+        },
+        success: false as const,
+        error: { code: 'VERIFICATION_REQUIRED', message: 'Verification required' },
+      });
+
+      const state = buildBaseState({
+        identity: { status: 'UNVERIFIED', verificationMethod: null, verifiedAt: null },
+        messages: [new HumanMessage(`Show me the payment details for order ${FIXTURE_ORDER_ID}.`)],
+      });
+
+      const result = await paymentNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      const update = result as { workflowStatus?: string; messages?: HumanMessage[] };
+      expect(update.workflowStatus).toBe('WAITING_FOR_USER_INPUT');
+      const msg = String(update.messages?.[0]?.content ?? '');
+      expect(msg.toLowerCase()).toContain('verify your identity');
+      expect(msg.toLowerCase()).not.toContain('let me look up');
+    });
   });
 });
