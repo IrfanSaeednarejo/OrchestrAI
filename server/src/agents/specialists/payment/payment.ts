@@ -101,10 +101,20 @@ export async function extractPaymentIntent(userText: string): Promise<PaymentExt
     return { orderId: null, paymentId: null, intent: 'general_inquiry', confidence: 0 };
   }
 
-  const uuidMatch = userText.match(
-    /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i
+  const orderMatch = userText.match(
+    /\border\s*(?:id|#|:)?\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i
   );
-  const directOrderId = uuidMatch ? uuidMatch[0].toLowerCase() : null;
+  const paymentMatch = userText.match(
+    /\bpayment\s*(?:id|#|:)?\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i
+  );
+  const regexOrderId = orderMatch?.[1] ? orderMatch[1].toLowerCase() : null;
+  const regexPaymentId = paymentMatch?.[1] ? paymentMatch[1].toLowerCase() : null;
+
+  const allUuids = (
+    userText.match(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi) ?? []
+  ).map((u) => u.toLowerCase());
+  const directOrderId =
+    regexOrderId ?? allUuids.find((u) => u !== regexPaymentId) ?? null;
 
   const prompt = `Extract the order ID (a UUID), payment ID (a UUID, if mentioned), and customer intent from the following customer message.
 Recognized intents:
@@ -128,17 +138,23 @@ Respond with JSON:
   });
 
   if (result.success) {
+    const paymentId = regexPaymentId ?? result.data.paymentId ?? null;
+    const llmOrderId =
+      result.data.orderId && result.data.orderId.toLowerCase() !== paymentId?.toLowerCase()
+        ? result.data.orderId.toLowerCase()
+        : null;
     return {
       ...result.data,
-      orderId: result.data.orderId || directOrderId,
+      orderId: regexOrderId ?? llmOrderId ?? directOrderId,
+      paymentId,
     };
   }
 
   return {
     orderId: directOrderId,
-    paymentId: null,
+    paymentId: regexPaymentId,
     intent: 'general_inquiry',
-    confidence: directOrderId ? 0.8 : 0,
+    confidence: directOrderId || regexPaymentId ? 0.8 : 0,
   };
 }
 
@@ -374,7 +390,7 @@ export async function paymentNode(
 
   if (!orderId) {
     const extraction = await extractPaymentIntent(userText);
-    orderId = extraction.orderId;
+    orderId = extraction.orderId || (state.lastKnownEntities?.orderId ?? null);
     if (extraction.intent !== 'general_inquiry') {
       intent = extraction.intent;
     }

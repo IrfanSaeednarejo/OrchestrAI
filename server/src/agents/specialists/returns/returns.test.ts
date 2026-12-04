@@ -159,7 +159,9 @@ describe('extractReturnIntent', () => {
 // ---------------------------------------------------------------------------
 
 describe('returnsNode', () => {
-  const harness = buildSingleNodeHarness('returns_node', returnsNode);
+  const harness = buildSingleNodeHarness('returns_node', (s, c) =>
+    returnsNode(s, c) as Promise<import('../../../state/conversation-state.js').ConversationStateUpdate>
+  );
 
   beforeEach(() => {
     mockGenerateContent.mockClear();
@@ -419,5 +421,86 @@ describe('returnsNode', () => {
     expect(state.workflowStatus).toBe('COMPLETED');
     expect(state.activeWorkflow).toBeNull();
     expect(state.messages.at(-1)?.content).toMatch(/already been submitted/i);
+  });
+
+  it('44g: check_status populates lastKnownEntities with orderId and returnId', async () => {
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        orderId: FIXTURE_ORDER_ID,
+        reason: null,
+        intent: 'check_status',
+        confidence: 0.95,
+      }),
+    });
+
+    mockGated.mockResolvedValueOnce({
+      gate: { outcome: 'ALLOWED' as const },
+      success: true as const,
+      data: [
+        {
+          id: FIXTURE_RETURN_ID,
+          orderId: FIXTURE_ORDER_ID,
+          status: 'approved',
+          reason: 'Wrong item',
+          createdAt: new Date(),
+        },
+      ],
+    });
+
+    const state = await harness.invoke({
+      messages: [new HumanMessage(`What is the return status for order ${FIXTURE_ORDER_ID}?`)],
+    });
+
+    expect(state.workflowStatus).toBe('COMPLETED');
+    expect(state.lastKnownEntities?.orderId).toBe(FIXTURE_ORDER_ID);
+    expect(state.lastKnownEntities?.returnId).toBe(FIXTURE_RETURN_ID);
+  });
+
+  it('44f: refund request on approved return hands off to refund instead of declining for delivery', async () => {
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        orderId: FIXTURE_ORDER_ID,
+        reason: null,
+        intent: 'create_return',
+        confidence: 0.9,
+      }),
+    });
+
+    mockGated.mockResolvedValueOnce({
+      gate: { outcome: 'ALLOWED' as const },
+      success: true as const,
+      data: [
+        {
+          id: FIXTURE_RETURN_ID,
+          orderId: FIXTURE_ORDER_ID,
+          status: 'approved',
+          reason: 'Wrong item',
+          createdAt: new Date(),
+        },
+      ],
+    });
+
+    const { returnsNode } = await import('./returns.js');
+    const { Command } = await import('@langchain/langgraph');
+    const result = await returnsNode({
+      messages: [new HumanMessage(`Please process my refund for approved return on order ${FIXTURE_ORDER_ID}.`)],
+      user: { id: 'user-1' },
+      identity: { status: 'VERIFIED', verificationMethod: 'email_otp', verifiedAt: new Date().toISOString() },
+      routing: { currentAgent: 'returns', previousAgent: null, history: [], handoffCount: 0, visitedAgents: ['returns'] },
+      activeWorkflow: null,
+      workflowStatus: 'ACTIVE',
+      currentDomain: 'returns',
+      currentIntent: 'RETURN_REQUEST',
+      lastKnownEntities: null,
+      pendingTask: null,
+      intentQueue: [],
+    });
+
+    expect(result).toBeInstanceOf(Command);
+    const cmd = result as unknown as { goto: string | string[]; update: { currentDomain: string; activeWorkflow: { returnTo: { agent: string } } } };
+    const targets = Array.isArray(cmd.goto) ? cmd.goto : [cmd.goto];
+    expect(targets).toContain('router');
+    expect(cmd.update.currentDomain).toBe('refund');
+    expect(cmd.update.activeWorkflow.returnTo.agent).toBe('refund');
   });
 });

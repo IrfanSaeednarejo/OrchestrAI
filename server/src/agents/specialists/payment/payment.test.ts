@@ -420,4 +420,53 @@ describe('Payment Specialist Subgraph', () => {
       );
     });
   });
+
+  describe('Phase 42.1 Cluster A Regressions (44e)', () => {
+    it('44e: does not extract labeled paymentId into orderId and preserves lastKnownEntities.orderId', async () => {
+      const paymentUuid = '33333333-3333-4333-8333-333333333338';
+      mockGenerateContent
+        .mockResolvedValueOnce({
+          text: JSON.stringify({
+            orderId: paymentUuid,
+            paymentId: paymentUuid,
+            intent: 'duplicate_charge',
+            confidence: 0.95,
+          }),
+        })
+        .mockResolvedValueOnce({
+          text: JSON.stringify({
+            response: 'No duplicate charges were found for this payment.',
+          }),
+        });
+
+      mockGated
+        .mockResolvedValueOnce(makeCapturedPaymentResult())
+        .mockResolvedValueOnce(makeNoDuplicateResult());
+
+      const state = buildBaseState({
+        lastKnownEntities: {
+          orderId: FIXTURE_ORDER_ID,
+          paymentId: paymentUuid,
+        },
+        messages: [new HumanMessage(`Check if payment ${paymentUuid} was charged twice.`)],
+      });
+
+      const result = await paymentNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      expect(mockGated).toHaveBeenNthCalledWith(
+        1,
+        expect.anything(),
+        expect.objectContaining({ name: 'get_payment' }),
+        { orderId: FIXTURE_ORDER_ID, userId: undefined },
+        expect.anything()
+      );
+      expect(mockGated).toHaveBeenNthCalledWith(
+        2,
+        expect.anything(),
+        expect.objectContaining({ name: 'detect_duplicate_charge' }),
+        { paymentId: FIXTURE_PAYMENT_ID },
+        expect.anything()
+      );
+    });
+  });
 });

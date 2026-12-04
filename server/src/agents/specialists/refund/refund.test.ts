@@ -418,4 +418,170 @@ describe('Refund Specialist Subgraph', () => {
       );
     });
   });
+
+  describe('Phase 42.1 Cluster A Regressions (44a-d, 44g)', () => {
+    it('44a/44c: extracts paymentId, returnId, and string amount and calls create_refund directly', async () => {
+      mockGenerateContent
+        .mockResolvedValueOnce({
+          text: JSON.stringify({
+            orderId: null,
+            paymentId: FIXTURE_PAYMENT_ID,
+            returnId: FIXTURE_RETURN_ID,
+            refundId: null,
+            amount: '49.99',
+            intent: 'refund_request',
+            confidence: 0.95,
+          }),
+        })
+        .mockResolvedValueOnce({
+          text: JSON.stringify({ response: 'Refund of $49.99 processed.' }),
+        });
+
+      mockGated.mockResolvedValueOnce(
+        makeCreatedRefundResult({ returnId: FIXTURE_RETURN_ID, amount: '49.99' })
+      );
+
+      const state = buildBaseState({
+        messages: [
+          new HumanMessage(
+            `Please issue a refund of $49.99 for payment ${FIXTURE_PAYMENT_ID} and return ${FIXTURE_RETURN_ID}.`
+          ),
+        ],
+      });
+
+      const result = await refundNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      const update = result as { workflowStatus?: string };
+      expect(update.workflowStatus).toBe('COMPLETED');
+      expect(mockGated).toHaveBeenCalledTimes(1);
+      expect(mockGated).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ name: 'create_refund' }),
+        { paymentId: FIXTURE_PAYMENT_ID, returnId: FIXTURE_RETURN_ID, amount: '49.99' },
+        expect.anything()
+      );
+    });
+
+    it('44c: deterministic fallback extracts paymentId, returnId, and $49.99 when LLM omits them', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          orderId: FIXTURE_RETURN_ID,
+          refundId: null,
+          intent: 'refund_request',
+          confidence: 0.5,
+        }),
+      });
+
+      const extracted = await extractRefundIntent(
+        `Refund $49.99 to payment ${FIXTURE_PAYMENT_ID} for return ${FIXTURE_RETURN_ID}.`
+      );
+      expect(extracted.paymentId).toBe(FIXTURE_PAYMENT_ID);
+      expect(extracted.returnId).toBe(FIXTURE_RETURN_ID);
+      expect(extracted.amount).toBe('49.99');
+      expect(extracted.orderId).toBeNull();
+    });
+
+    it('44b: attempts FULL-gated create_refund and returns BLOCKED when activeWorkflow.blockedBy=VERIFICATION_FULL', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          orderId: null,
+          paymentId: FIXTURE_PAYMENT_ID,
+          refundId: null,
+          intent: 'refund_request',
+          confidence: 0.9,
+        }),
+      });
+
+      mockGated.mockResolvedValueOnce({
+        gate: {
+          outcome: 'BLOCKED' as const,
+          reason: 'VERIFICATION_REQUIRED' as const,
+          tool: 'create_refund',
+          specialist: 'refund' as const,
+          required: 'FULL' as const,
+          current: 'LIGHTLY_VERIFIED' as const,
+        },
+        success: false as const,
+        error: { code: 'VERIFICATION_REQUIRED', message: 'Verification required' },
+      });
+
+      const state = buildBaseState({
+        identity: { status: 'LIGHTLY_VERIFIED', verificationMethod: 'session', verifiedAt: null },
+        activeWorkflow: {
+          workflowId: null,
+          originatingIntent: 'REFUND_REQUEST',
+          currentStep: 'verify_identity',
+          blockedBy: 'VERIFICATION_FULL',
+          returnTo: { agent: 'refund', domain: 'payments', workflowStep: null },
+          resumeContext: null,
+        },
+        messages: [new HumanMessage(`Please process my refund for payment ${FIXTURE_PAYMENT_ID}.`)],
+      });
+
+      const result = await refundNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      const update = result as { workflowStatus?: string };
+      expect(update.workflowStatus).toBe('WAITING_FOR_USER_INPUT');
+      expect(mockGated).toHaveBeenCalledTimes(1);
+      expect(mockGated).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ name: 'create_refund' }),
+        expect.objectContaining({ paymentId: FIXTURE_PAYMENT_ID }),
+        expect.anything()
+      );
+    });
+
+    it('44d: resolves lastKnownEntities.refundId and calls get_refund_status', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          orderId: null,
+          refundId: null,
+          intent: 'refund_status',
+          confidence: 0.9,
+        }),
+      });
+
+      mockGated.mockResolvedValueOnce({
+        gate: { outcome: 'ALLOWED' as const },
+        success: true as const,
+        data: {
+          id: FIXTURE_REFUND_ID,
+          paymentId: FIXTURE_PAYMENT_ID,
+          returnId: null,
+          amount: '85.00',
+          status: 'pending',
+          createdAt: new Date(),
+        },
+      });
+
+      const state = buildBaseState({
+        lastKnownEntities: {
+          refundId: FIXTURE_REFUND_ID,
+          paymentId: FIXTURE_PAYMENT_ID,
+        } as unknown as ConversationState['lastKnownEntities'],
+        messages: [new HumanMessage('Check refund status and if it is pending, cancel it.')],
+      });
+
+      const result = await refundNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      const update = result as { workflowStatus?: string; messages?: HumanMessage[] };
+      expect(update.workflowStatus).toBe('COMPLETED');
+      expect(update.messages?.[0]?.content).toContain('$85.00');
+      expect(mockGated).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ name: 'get_refund_status' }),
+        { refundId: FIXTURE_REFUND_ID },
+        expect.anything()
+      );
+    });
+
+    it('44g: deterministic UUID fallback extracts orderId when LLM fails or omits it', async () => {
+      mockGenerateContent.mockRejectedValueOnce(new Error('LLM unavailable'));
+
+      const extracted = await extractRefundIntent(
+        `Please check my return status on order ${FIXTURE_ORDER_ID} and issue my refund.`
+      );
+      expect(extracted.orderId).toBe(FIXTURE_ORDER_ID);
+    });
+  });
 });

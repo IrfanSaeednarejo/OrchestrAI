@@ -78,8 +78,11 @@ OUT OF SCOPE: evaluating return eligibility from scratch (handled by Returns spe
 // ---------------------------------------------------------------------------
 
 export const RefundExtractionSchema = z.object({
-  orderId: z.string().uuid().nullable(),
-  refundId: z.string().uuid().nullable(),
+  orderId: z.string().uuid().nullable().default(null),
+  paymentId: z.string().uuid().nullable().default(null),
+  returnId: z.string().uuid().nullable().default(null),
+  refundId: z.string().uuid().nullable().default(null),
+  amount: z.string().nullable().default(null),
   intent: z
     .enum(['refund_status', 'refund_request', 'general_inquiry'])
     .default('refund_request'),
@@ -102,15 +105,56 @@ export function extractLastUserText(state: Pick<ConversationState, 'messages'>):
   return '';
 }
 
+const UUID_REGEX_GLOBAL =
+  /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+
+function extractLabeledUuid(userText: string, label: string): string | null {
+  const re = new RegExp(
+    `\\b${label}\\s*(?:id|#|:)?\\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\\b`,
+    'i'
+  );
+  const m = userText.match(re);
+  return m?.[1] ? m[1].toLowerCase() : null;
+}
+
+function extractDollarAmount(userText: string): string | null {
+  const m = userText.match(/\$\s*(\d+(?:\.\d{1,2})?)/);
+  if (!m?.[1]) return null;
+  const raw = m[1];
+  if (!raw.includes('.')) return `${raw}.00`;
+  const [whole, dec] = raw.split('.');
+  return `${whole}.${(dec ?? '').padEnd(2, '0')}`;
+}
+
 export async function extractRefundIntent(userText: string): Promise<RefundExtraction> {
   if (userText.trim().length === 0) {
-    return { orderId: null, refundId: null, intent: 'refund_request', confidence: 0 };
+    return {
+      orderId: null,
+      paymentId: null,
+      returnId: null,
+      refundId: null,
+      amount: null,
+      intent: 'refund_request',
+      confidence: 0,
+    };
   }
 
-  const prompt = `Extract the order ID (a UUID), refund ID (a UUID, if mentioned), and customer intent from the customer message.
+  const regexOrderId = extractLabeledUuid(userText, 'order');
+  const regexPaymentId = extractLabeledUuid(userText, 'payment');
+  const regexReturnId = extractLabeledUuid(userText, 'return');
+  const regexRefundId = extractLabeledUuid(userText, 'refund');
+  const regexAmount = extractDollarAmount(userText);
+
+  const allUuids = (userText.match(UUID_REGEX_GLOBAL) ?? []).map((u) => u.toLowerCase());
+  const usedIds = new Set(
+    [regexPaymentId, regexReturnId, regexRefundId].filter((v): v is string => v !== null)
+  );
+  const bareOrderId = regexOrderId ?? allUuids.find((u) => !usedIds.has(u)) ?? null;
+
+  const prompt = `Extract any IDs (UUIDs), refund amount (numeric string like "49.99" without "$"), and customer intent from the customer message.
 Recognized intents:
 - 'refund_status': Customer asks where their refund is, refund timing, or status.
-- 'refund_request': Customer wants a refund for an order or returned item.
+- 'refund_request': Customer wants a refund for an order, payment, or returned item.
 - 'general_inquiry': General question about refunds or policy.
 
 Customer message: "${userText}"
@@ -118,7 +162,10 @@ Customer message: "${userText}"
 Respond with JSON:
 {
   "orderId": "<uuid or null>",
+  "paymentId": "<uuid or null>",
+  "returnId": "<uuid or null>",
   "refundId": "<uuid or null>",
+  "amount": "<decimal string like '49.99' or null>",
   "intent": "refund_status" | "refund_request" | "general_inquiry",
   "confidence": <0.0-1.0>
 }`;
@@ -129,10 +176,41 @@ Respond with JSON:
   });
 
   if (result.success) {
-    return result.data;
+    const llm = result.data;
+    const paymentId = regexPaymentId ?? llm.paymentId ?? null;
+    const returnId = regexReturnId ?? llm.returnId ?? null;
+    const refundId = regexRefundId ?? llm.refundId ?? null;
+    // Do not let a labeled payment/return/refund UUID leak into orderId
+    const nonOrderIds = new Set(
+      [paymentId, returnId, refundId].filter((v): v is string => v !== null)
+    );
+    const llmOrderId =
+      llm.orderId && !nonOrderIds.has(llm.orderId.toLowerCase())
+        ? llm.orderId.toLowerCase()
+        : null;
+    const orderId = regexOrderId ?? llmOrderId ?? bareOrderId;
+    const amount = regexAmount ?? (llm.amount ? llm.amount.replace(/^\$/, '').trim() : null);
+
+    return {
+      orderId,
+      paymentId,
+      returnId,
+      refundId,
+      amount,
+      intent: llm.intent,
+      confidence: llm.confidence,
+    };
   }
 
-  return { orderId: null, refundId: null, intent: 'refund_request', confidence: 0 };
+  return {
+    orderId: bareOrderId,
+    paymentId: regexPaymentId,
+    returnId: regexReturnId,
+    refundId: regexRefundId,
+    amount: regexAmount,
+    intent: regexRefundId ? 'refund_status' : 'refund_request',
+    confidence: bareOrderId || regexPaymentId || regexRefundId ? 0.8 : 0,
+  };
 }
 
 export async function generateRefundResponse(params: {
@@ -310,22 +388,133 @@ export async function refundNode(
     };
   }
 
-  // ── Branch 2: Standard Refund Inquiry / Resolution ────────────────────────
+  // ── Branch 2: Standard Refund Inquiry / Direct Create / Resolution ────────
   let orderId: string | null = null;
   let refundId: string | null = null;
+  let paymentId: string | null = null;
+  let returnId: string | null = null;
+  let amount: string | null = null;
 
   if (
     state.activeWorkflow?.returnTo?.agent === specialist &&
-    resumeContext &&
-    typeof resumeContext['orderId'] === 'string'
+    resumeContext
   ) {
-    orderId = resumeContext['orderId'];
+    if (typeof resumeContext['orderId'] === 'string') {
+      orderId = resumeContext['orderId'];
+    }
+    if (typeof resumeContext['paymentId'] === 'string') {
+      paymentId = resumeContext['paymentId'];
+    }
+    if (typeof resumeContext['returnId'] === 'string') {
+      returnId = resumeContext['returnId'];
+    }
+    if (typeof resumeContext['amount'] === 'string') {
+      amount = resumeContext['amount'];
+    }
+    if (typeof resumeContext['refundId'] === 'string') {
+      refundId = resumeContext['refundId'];
+    }
   }
 
-  if (!orderId) {
+  if (!orderId && !paymentId && !refundId) {
     const extraction = await extractRefundIntent(userText);
     orderId = extraction.orderId || (state.lastKnownEntities?.orderId ?? null);
-    refundId = extraction.refundId;
+    paymentId = extraction.paymentId;
+    returnId = extraction.returnId ?? (state.lastKnownEntities?.returnId ?? null);
+    amount = extraction.amount;
+    const knownRefundId = (
+      state.lastKnownEntities as Record<string, unknown> | null | undefined
+    )?.['refundId'];
+    refundId =
+      extraction.refundId ?? (typeof knownRefundId === 'string' ? knownRefundId : null);
+  }
+
+  // Direct create_refund when explicit paymentId + amount are provided (44a, 44c)
+  // OR when resuming/hitting VERIFICATION_FULL block with paymentId (44b)
+  const isBlockedFull =
+    state.activeWorkflow?.blockedBy === 'VERIFICATION_FULL' &&
+    state.identity?.status !== 'VERIFIED';
+  if (paymentId && ((amount && !orderId) || (amount && returnId) || isBlockedFull)) {
+    const createResult = await gatedExecuteTool(
+      createRefund,
+      createRefundMetadata,
+      {
+        paymentId,
+        returnId: returnId ?? null,
+        amount: amount ?? '0.00',
+      },
+      {
+        agentExecutionId,
+        specialist,
+        identity: state.identity,
+      }
+    );
+
+    if (createResult.gate.outcome === 'BLOCKED') {
+      const returnTo: ReturnTo = {
+        domain: specialist,
+        agent: specialist,
+        workflowStep: 'create_refund',
+      };
+      return createBlockedResponse(
+        {
+          decision: createResult.gate,
+          returnTo,
+          workflowId: null,
+          originatingIntent: state.currentIntent,
+          currentStep: 'create_refund',
+          resumeContext: { paymentId, returnId: returnId ?? null, ...(amount ? { amount } : {}) },
+        },
+        'To process your refund, we need to verify your identity. Please request a verification code to receive a 6-digit code via email, or enter your code if you already have one.'
+      );
+    }
+
+    if (createResult.gate.outcome === 'DENIED') {
+      return {
+        workflowStatus: 'FAILED',
+        messages: [new AIMessage('I am unable to process refunds at this time.')],
+      };
+    }
+
+    if (createResult.success) {
+      const response = await generateRefundResponse({
+        refund: createResult.data,
+        userText,
+        isDuplicate: returnId === null,
+      });
+
+      return {
+        workflowStatus: 'COMPLETED',
+        activeWorkflow: null,
+        pendingTask: null,
+        lastKnownEntities: {
+          paymentId,
+          returnId: returnId ?? null,
+        },
+        messages: [new AIMessage(response)],
+      };
+    }
+
+    if (createResult.error.code === 'REFUND_ALREADY_EXISTS') {
+      return {
+        workflowStatus: 'COMPLETED',
+        activeWorkflow: null,
+        messages: [
+          new AIMessage(
+            `A refund for payment ${paymentId} has already been initiated and is being processed.`
+          ),
+        ],
+      };
+    }
+
+    return {
+      workflowStatus: 'ESCALATED',
+      messages: [
+        new AIMessage(
+          `I encountered a technical issue processing your refund: ${createResult.error.message}. I am escalating your request to human customer support for assistance.`
+        ),
+      ],
+    };
   }
 
   // Direct refund status check by refundId

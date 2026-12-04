@@ -9,6 +9,7 @@ import {
   StateGraph,
   START,
   END,
+  Command,
   type BaseCheckpointSaver,
 } from '@langchain/langgraph';
 import type { RunnableConfig } from '@langchain/core/runnables';
@@ -247,7 +248,7 @@ async function finishAgentExecutionSafely(
 export async function returnsNode(
   state: ConversationState,
   config?: RunnableConfig
-): Promise<ConversationStateUpdate> {
+): Promise<ConversationStateUpdate | Command> {
   const specialist = 'returns' as const;
   const conversationId =
     typeof config?.configurable?.['conversationId'] === 'string'
@@ -262,7 +263,7 @@ export async function returnsNode(
   if (turnCtx) turnCtx.node = specialist;
 
   try {
-    const result = await (async (): Promise<ConversationStateUpdate> => {
+    const result = await (async (): Promise<ConversationStateUpdate | Command> => {
       // 1. Resolve orderId, reason & intent (check resumeContext first, then LLM extraction)
   let orderId: string | null = null;
   let reason: string | null = null;
@@ -363,6 +364,7 @@ export async function returnsNode(
       return {
         workflowStatus: 'COMPLETED',
         activeWorkflow: null,
+        lastKnownEntities: { orderId },
         messages: [
           new AIMessage(
             `No return request was found for order ${orderId}. Would you like to check if this order is eligible for a return?`
@@ -374,12 +376,56 @@ export async function returnsNode(
     return {
       workflowStatus: 'COMPLETED',
       activeWorkflow: null,
+      lastKnownEntities: {
+        orderId,
+        returnId: latestReturn.id,
+      },
       messages: [
         new AIMessage(
           `Your return for order ${orderId} (Return ID: ${latestReturn.id}) is currently '${latestReturn.status}'. Reason: ${latestReturn.reason}.`
         ),
       ],
     };
+  }
+
+  // 2a-bis. If user explicitly asks for a refund on an approved return (misrouted to returns),
+  // check existing returns first and hand off to refund rather than running check_return_eligibility (44f).
+  if (intent === 'create_return' && /\brefund\b/i.test(userText)) {
+    const existingResult = await gatedExecuteTool(
+      getReturnByOrder,
+      getReturnByOrderMetadata,
+      { orderId },
+      {
+        agentExecutionId,
+        specialist,
+        identity: state.identity,
+      }
+    );
+    if (existingResult.success && existingResult.data.some((r) => r.status === 'approved')) {
+      return new Command({
+        goto: 'router',
+        update: {
+          currentIntent: 'REFUND_REQUEST',
+          currentDomain: 'refund',
+          activeWorkflow: {
+            workflowId: `handoff-refund-${orderId}`,
+            originatingIntent: 'REFUND_REQUEST',
+            currentStep: 'create_refund',
+            blockedBy: null,
+            returnTo: { domain: 'refund', agent: 'refund', workflowStep: 'create_refund' },
+            resumeContext: { orderId },
+          },
+          lastKnownEntities: {
+            orderId,
+            returnId: existingResult.data.find((r) => r.status === 'approved')?.id ?? null,
+          },
+          routing: {
+            previousAgent: specialist,
+            handoffCount: 1,
+          },
+        },
+      });
+    }
   }
 
   // 2b. Check return eligibility
@@ -610,7 +656,9 @@ export async function returnsNode(
 
 export function buildReturnsSubgraph(checkpointer?: BaseCheckpointSaver) {
   const workflow = new StateGraph(ConversationStateAnnotation)
-    .addNode('returns_node', returnsNode)
+    .addNode('returns_node', returnsNode, {
+      ends: ['router', END],
+    })
     .addEdge(START, 'returns_node')
     .addEdge('returns_node', END);
 

@@ -250,6 +250,7 @@ const E2E_ORDER_IDS = [
   '99999999-1111-4111-8111-000000000006',
   '99999999-1111-4111-8111-000000000007',
   '99999999-1111-4111-8111-000000000008',
+  '99999999-1111-4111-8111-000000000009',
 ] as const;
 
 const E2E_PAYMENT_IDS = [
@@ -257,6 +258,7 @@ const E2E_PAYMENT_IDS = [
   '99999999-3333-4333-8333-000000000006',
   '99999999-3333-4333-8333-000000000007',
   '99999999-3333-4333-8333-000000000008',
+  '99999999-3333-4333-8333-000000000009',
 ] as const;
 
 const E2E_RETURN_IDS = [
@@ -399,13 +401,20 @@ async function seedE2eFixtures(): Promise<void> {
     });
   }
 
-  // 008: approved return without refund + completed refund for 012
+  // 008: approved return without refund (for e2e-011 / e2e-024)
   await createOrder({
     id: E2E_ORDER_IDS[7],
     userId: E2E_USER_ID,
     totalAmount: '85.00',
     shippingAddressSnapshot: '742 Evergreen Terrace, Springfield',
     status: 'delivered',
+  });
+  await createShipment({
+    orderId: E2E_ORDER_IDS[7],
+    status: 'delivered',
+    carrier: 'UPS',
+    trackingNumber: 'TRK-E2E-008',
+    deliveredAt: new Date(now - 5 * 86400000),
   });
   await createPayment({
     id: E2E_PAYMENT_IDS[3],
@@ -420,10 +429,26 @@ async function seedE2eFixtures(): Promise<void> {
     status: 'approved',
     reason: 'Wrong item received',
   });
+
+  // 009: completed refund fixture (for e2e-012)
+  await createOrder({
+    id: E2E_ORDER_IDS[8],
+    userId: E2E_USER_ID,
+    totalAmount: '85.00',
+    shippingAddressSnapshot: '742 Evergreen Terrace, Springfield',
+    status: 'delivered',
+  });
+  await createPayment({
+    id: E2E_PAYMENT_IDS[4],
+    orderId: E2E_ORDER_IDS[8],
+    amount: '85.00',
+    status: 'captured',
+    method: 'credit_card',
+  });
   await createRefund({
     id: E2E_REFUND_IDS[0],
-    paymentId: E2E_PAYMENT_IDS[3],
-    returnId: E2E_RETURN_IDS[0],
+    paymentId: E2E_PAYMENT_IDS[4],
+    returnId: null,
     amount: '85.00',
     status: 'completed',
   });
