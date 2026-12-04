@@ -192,7 +192,9 @@ export async function generateReturnSuccessResponse(params: {
     `## Return Created\nReturn ID: ${returnId}\nStatus: requested\n\n` +
     `## Relevant Return Instructions Knowledge\n${knowledgeContext || 'Package items securely with the return label.'}\n\n` +
     `## Customer Message\n"${userText}"\n\n` +
-    `Confirm that the return request has been submitted successfully and provide next steps for packaging and drop-off.`;
+    `Confirm that the return request has been submitted successfully and provide next steps for packaging and drop-off ` +
+    `based STRICTLY on the Return Created data and Relevant Return Instructions Knowledge above. ` +
+    `Do not invent specific SLAs, timeframes, or promises not explicitly stated in the knowledge above.`;
 
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {

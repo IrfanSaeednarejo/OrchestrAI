@@ -505,5 +505,34 @@ describe('Payment Specialist Subgraph', () => {
       expect(msg.toLowerCase()).toContain('verify your identity');
       expect(msg.toLowerCase()).not.toContain('let me look up');
     });
+
+    it('46b/46c: policy-only layaway query with empty/abstained retrieval abstains without asking for orderId', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          orderId: null,
+          paymentId: null,
+          intent: 'general_inquiry',
+          confidence: 0.9,
+        }),
+      });
+
+      mockRetrieveKnowledge.mockResolvedValueOnce({
+        success: true,
+        data: [],
+      });
+
+      const state = buildBaseState({
+        messages: [new HumanMessage('Do you offer a layaway payment plan for orders over $200?')],
+      });
+
+      const result = await paymentNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      const update = result as { workflowStatus?: string; messages?: HumanMessage[] };
+      expect(update.workflowStatus).toBe('WAITING_FOR_USER_INPUT');
+      const msg = String(update.messages?.[0]?.content ?? '');
+      expect(msg).toContain("don't have information about that payment policy");
+      expect(msg.toLowerCase()).not.toContain('provide your order id');
+      expect(mockGated).not.toHaveBeenCalled();
+    });
   });
 });
