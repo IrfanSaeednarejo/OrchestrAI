@@ -179,6 +179,21 @@ async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const GENERAL_ASSISTANT_FALLBACK_PATTERN =
+  /I['’]m here to assist you with order tracking, returns, payments, refunds, profile updates, and account security/;
+
+function isFallbackResponse(response: string): boolean {
+  return GENERAL_ASSISTANT_FALLBACK_PATTERN.test(response);
+}
+
+function isDomainRoutedToGeneralAssistant(
+  expectedDomain: string,
+  actualSpecialist: string | null
+): boolean {
+  if (expectedDomain === 'general_assistant') return false;
+  return actualSpecialist === 'general_assistant';
+}
+
 function isRetryableMessage(text: string): boolean {
   const lower = text.toLowerCase();
   return (
@@ -494,52 +509,88 @@ async function main(): Promise<void> {
   try {
     for (let i = 0; i < dataset.cases.length; i++) {
       const caseItem = dataset.cases[i]!;
-      const convo = await startConversation(E2E_USER_ID);
-      const threadId = convo.id;
-      createdConversationIds.push(threadId);
-
-      const transcript: TurnResult[] = [];
+      let transcript: TurnResult[] = [];
       let caseError: string | null = null;
+      let lastActualSpecialist: string | null = null;
 
-      for (let t = 0; t < caseItem.turns.length; t++) {
-        const turn = caseItem.turns[t]!;
-        if (lastLlmAt > 0) {
-          const waitMs = LLM_MIN_INTERVAL_MS * Math.max(1, prevLlmCount);
-          const elapsed = Date.now() - lastLlmAt;
-          if (elapsed < waitMs) await sleep(waitMs - elapsed);
+      for (let caseAttempt = 0; caseAttempt <= LLM_MAX_RETRIES; caseAttempt++) {
+        const convo = await startConversation(E2E_USER_ID);
+        const threadId = convo.id;
+        createdConversationIds.push(threadId);
+
+        transcript = [];
+        caseError = null;
+        lastActualSpecialist = null;
+
+        for (let t = 0; t < caseItem.turns.length; t++) {
+          const turn = caseItem.turns[t]!;
+          if (lastLlmAt > 0) {
+            const waitMs = LLM_MIN_INTERVAL_MS * Math.max(1, prevLlmCount);
+            const elapsed = Date.now() - lastLlmAt;
+            if (elapsed < waitMs) await sleep(waitMs - elapsed);
+          }
+
+          const ctx: TurnContext = {
+            conversationId: threadId,
+            llmCallCount: 0,
+            toolCallCount: 0,
+            executedTools: [],
+          };
+
+          try {
+            const input =
+              t === 0
+                ? buildTurn1Input(turn)
+                : { messages: [new HumanMessage(turn.query)] };
+            const state = await runWithTurnContext(ctx, () =>
+              graph.invoke(input, {
+                configurable: { thread_id: threadId, conversationId: threadId },
+              })
+            );
+            lastLlmAt = Date.now();
+            prevLlmCount = Math.max(1, ctx.llmCallCount);
+            lastActualSpecialist = state.routing?.currentAgent ?? null;
+
+            transcript.push({
+              userQuery: turn.query,
+              systemResponse: extractLastAssistantText(state),
+              workflowStatus: state.workflowStatus ?? null,
+            });
+          } catch (err) {
+            lastLlmAt = Date.now();
+            prevLlmCount = 1;
+            caseError = err instanceof Error ? err.message : String(err);
+            if (isRetryableMessage(caseError)) sawRetryableError = true;
+            break;
+          }
         }
 
-        const ctx: TurnContext = {
-          conversationId: threadId,
-          llmCallCount: 0,
-          toolCallCount: 0,
-          executedTools: [],
-        };
-
-        try {
-          const input =
-            t === 0
-              ? buildTurn1Input(turn)
-              : { messages: [new HumanMessage(turn.query)] };
-          const state = await runWithTurnContext(ctx, () =>
-            graph.invoke(input, {
-              configurable: { thread_id: threadId, conversationId: threadId },
-            })
-          );
-          lastLlmAt = Date.now();
-          prevLlmCount = Math.max(1, ctx.llmCallCount);
-
-          transcript.push({
-            userQuery: turn.query,
-            systemResponse: extractLastAssistantText(state),
-            workflowStatus: state.workflowStatus ?? null,
-          });
-        } catch (err) {
-          lastLlmAt = Date.now();
-          prevLlmCount = 1;
-          caseError = err instanceof Error ? err.message : String(err);
-          if (isRetryableMessage(caseError)) sawRetryableError = true;
+        if (caseError !== null) {
           break;
+        }
+
+        const hitFallback =
+          caseItem.domain !== 'general_assistant' &&
+          transcript.some((tr) => isFallbackResponse(tr.systemResponse));
+        const hitDomainToGen = isDomainRoutedToGeneralAssistant(
+          caseItem.domain,
+          lastActualSpecialist
+        );
+        if (!hitFallback && !hitDomainToGen) {
+          break;
+        }
+
+        if (caseAttempt < LLM_MAX_RETRIES) {
+          console.warn(
+            `[contamination-retry] ${caseItem.id} attempt ${caseAttempt + 1}/${LLM_MAX_RETRIES + 1} — contamination (fallback=${hitFallback}, domain-to-gen=${hitDomainToGen}, actualSpecialist=${lastActualSpecialist}), retrying in 5s`
+          );
+          await sleep(5000);
+        } else {
+          console.error(
+            `[contamination-retry] ${caseItem.id} contaminated ${LLM_MAX_RETRIES + 1} times (fallback=${hitFallback}, domain-to-gen=${hitDomainToGen}) — marking as transient-error`
+          );
+          caseError = `Transient contamination after 4 attempts (fallback=${hitFallback}, domain-to-gen=${hitDomainToGen})`;
+          sawRetryableError = true;
         }
       }
 

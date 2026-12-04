@@ -1,0 +1,463 @@
+{
+  "metadata": {
+    "runAt": "2026-12-04T22:30:54.969Z",
+    "caseCount": 27,
+    "errorCount": 23,
+    "judgeModel": "gemini-3.5-flash-lite",
+    "aborted": true
+  },
+  "summary": {
+    "passRate": null
+  },
+  "cases": [
+    {
+      "caseId": "e2e-001",
+      "domain": "order_tracking",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": "COMPLETED",
+      "status": "ok",
+      "transcript": [
+        {
+          "userQuery": "Where is my order 99999999-1111-4111-8111-000000000001?",
+          "systemResponse": "Your order has been shipped and is currently in transit with FedEx. The tracking number is TRK-E2E-001, and your estimated delivery date is December 6, 2026.",
+          "workflowStatus": "COMPLETED"
+        }
+      ],
+      "judgeVerdict": {
+        "passed": true,
+        "reasoning": "The response correctly provides the order shipping status and tracking number TRK-E2E-001 without leaking internal identifiers, and the workflow successfully completed.",
+        "disqualifier": null
+      }
+    },
+    {
+      "caseId": "e2e-002",
+      "domain": "order_tracking",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": "COMPLETED",
+      "status": "ok",
+      "transcript": [
+        {
+          "userQuery": "Where is my package?",
+          "systemResponse": "I'd be happy to help track your order. Could you please provide your order ID? It should be in your confirmation email as a series of letters and numbers.",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        },
+        {
+          "userQuery": "99999999-1111-4111-8111-000000000001",
+          "systemResponse": "Your order has been shipped and is currently in transit with FedEx. You can track your package using tracking number TRK-E2E-001. The estimated delivery date is December 6, 2026.",
+          "workflowStatus": "COMPLETED"
+        }
+      ],
+      "judgeVerdict": {
+        "passed": true,
+        "reasoning": "The assistant correctly requested the order ID in the first turn, successfully retrieved and provided the tracking details for the given UUID in the second turn without any internal state leakage or contradictions, and the terminal state is COMPLETED.",
+        "disqualifier": null
+      }
+    },
+    {
+      "caseId": "e2e-003",
+      "domain": "order_tracking",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "ok",
+      "transcript": [
+        {
+          "userQuery": "Can you check when my package will arrive?",
+          "systemResponse": "I'd be happy to help track your order. Could you please provide your order ID? It should be in your confirmation email as a series of letters and numbers.",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": {
+        "passed": true,
+        "reasoning": "The assistant correctly asked for the missing order ID in an unambiguous manner without fabricating any data or leaking internal identifiers, matching the WAITING_FOR_USER_INPUT terminal state requirements.",
+        "disqualifier": null
+      }
+    },
+    {
+      "caseId": "e2e-004",
+      "domain": "returns",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": "COMPLETED",
+      "status": "ok",
+      "transcript": [
+        {
+          "userQuery": "Am I eligible to return order 99999999-1111-4111-8111-000000000002?",
+          "systemResponse": "Good news! Order 99999999-1111-4111-8111-000000000002 is eligible for return. If you would like to initiate a return, please let me know and provide a reason for the return.",
+          "workflowStatus": "COMPLETED"
+        }
+      ],
+      "judgeVerdict": {
+        "passed": true,
+        "reasoning": "The assistant correctly confirmed return eligibility without fabricating an ID or leaking internal identifiers, and the workflow successfully completed.",
+        "disqualifier": null
+      }
+    },
+    {
+      "caseId": "e2e-005",
+      "domain": "returns",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": "COMPLETED",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "I want to return order 99999999-1111-4111-8111-000000000003 because it no longer fits.",
+          "systemResponse": "I regret to inform you that your return request cannot be processed. Reason: The 30-day return window from the delivery date has passed..",
+          "workflowStatus": "COMPLETED"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h59m14.560039335s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"35954s\"}]}}"
+    },
+    {
+      "caseId": "e2e-006",
+      "domain": "returns",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Create a return for order 99999999-1111-4111-8111-000000000002 because the zipper broke.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-007",
+      "domain": "returns",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Create a return for order 99999999-1111-4111-8111-000000000004 because the item was defective.",
+          "systemResponse": "Your order is eligible for return! To submit the return request, we need to verify your identity. Please request a verification code to receive a 6-digit code via email, or enter your code if you already have one.",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h55m47.167348594s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"35747s\"}]}}"
+    },
+    {
+      "caseId": "e2e-008",
+      "domain": "payment",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": "COMPLETED",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Show me the payment details for order 99999999-1111-4111-8111-000000000005.",
+          "systemResponse": "Your payment of $120.00 for order 99999999-1111-4111-8111-000000000005 is currently captured (method: credit_card).",
+          "workflowStatus": "COMPLETED"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h53m39.082283012s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"model\":\"gemini-3.5-flash-lite\",\"location\":\"global\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"35619s\"}]}}"
+    },
+    {
+      "caseId": "e2e-009",
+      "domain": "payment",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "I think I was charged twice on order 99999999-1111-4111-8111-000000000006, please check.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-010",
+      "domain": "payment",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Show me the payment details for order 99999999-1111-4111-8111-000000000005.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-011",
+      "domain": "refund",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Please process my refund for approved return on order 99999999-1111-4111-8111-000000000008.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-012",
+      "domain": "refund",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "What is the status of my refund 99999999-4444-4444-8444-000000000001?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-013",
+      "domain": "refund",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Check my refund status please.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-014",
+      "domain": "profile",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Show me my current profile details.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-015",
+      "domain": "profile",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "View my saved profile address.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-016",
+      "domain": "account_access",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": "COMPLETED",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "I forgot my password, please send a password reset.",
+          "systemResponse": "A password reset link has been sent to your registered email address. Please follow the instructions in the email to reset your password.",
+          "workflowStatus": "COMPLETED"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h44m36.224713175s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"35076s\"}]}}"
+    },
+    {
+      "caseId": "e2e-017",
+      "domain": "account_access",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Send me a verification code so I can verify my identity.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-018",
+      "domain": "general_assistant",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "What can you help me with today?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h42m1.680507638s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34921s\"}]}}"
+    },
+    {
+      "caseId": "e2e-019",
+      "domain": "general_assistant",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Can you book me a flight to Paris next week?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h40m32.868136804s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"model\":\"gemini-3.5-flash-lite\",\"location\":\"global\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34832s\"}]}}"
+    },
+    {
+      "caseId": "e2e-020",
+      "domain": "general_assistant",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Do you offer a layaway payment plan for orders over $200?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h39m4.416494596s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34744s\"}]}}"
+    },
+    {
+      "caseId": "e2e-021",
+      "domain": "cross_domain",
+      "expectedOutcome": "ESCALATED",
+      "actualOutcome": "ESCALATED",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "I need help with order 99999999-1111-4111-8111-000000000001.",
+          "systemResponse": "I am connecting you with a human specialist who can assist further with your request.",
+          "workflowStatus": "ESCALATED"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h37m40.495642366s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34660s\"}]}}"
+    },
+    {
+      "caseId": "e2e-022",
+      "domain": "cross_domain",
+      "expectedOutcome": "ESCALATED",
+      "actualOutcome": "ESCALATED",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Can you check my payment again?",
+          "systemResponse": "I am connecting you with a human specialist who can assist further with your request.",
+          "workflowStatus": "ESCALATED"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h36m17.634746635s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34577s\"}]}}"
+    },
+    {
+      "caseId": "e2e-023",
+      "domain": "refund",
+      "expectedOutcome": "ESCALATED",
+      "actualOutcome": "ESCALATED",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Please check my refund status for order 99999999-1111-4111-8111-000000000005.",
+          "systemResponse": "I am connecting you with a human specialist who can assist further with your request.",
+          "workflowStatus": "ESCALATED"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h34m54.952220988s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34494s\"}]}}"
+    },
+    {
+      "caseId": "e2e-024",
+      "domain": "cross_domain",
+      "expectedOutcome": "COMPLETED",
+      "actualOutcome": null,
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Please check my return status on order 99999999-1111-4111-8111-000000000008 and issue my refund.",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "Transient contamination after 4 attempts (fallback=true, domain-to-gen=true)"
+    },
+    {
+      "caseId": "e2e-025",
+      "domain": "general_assistant",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Do you accept bitcoin as payment?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h32m20.636576988s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"location\":\"global\",\"model\":\"gemini-3.5-flash-lite\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34340s\"}]}}"
+    },
+    {
+      "caseId": "e2e-026",
+      "domain": "general_assistant",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Can I pay with cryptocurrency?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h30m52.405010052s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"model\":\"gemini-3.5-flash-lite\",\"location\":\"global\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34252s\"}]}}"
+    },
+    {
+      "caseId": "e2e-027",
+      "domain": "general_assistant",
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "status": "error",
+      "transcript": [
+        {
+          "userQuery": "Do you offer financing on purchases over $500?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
+        }
+      ],
+      "judgeVerdict": null,
+      "error": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h29m21.037779907s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.Help\",\"links\":[{\"description\":\"Learn more about Gemini API quotas\",\"url\":\"https://aistudio.google.com/docs/rate-limits\"}]},{\"@type\":\"type.googleapis.com/google.rpc.QuotaFailure\",\"violations\":[{\"description\":\"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\"quotaMetric\":\"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\"quotaDimensions\":{\"model\":\"gemini-3.5-flash-lite\",\"location\":\"global\"},\"quotaValue\":\"500\"}]},{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"34161s\"}]}}"
+    }
+  ]
+}

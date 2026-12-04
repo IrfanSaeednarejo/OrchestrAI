@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "runAt": "2026-12-04T14:09:36.518Z",
+    "runAt": "2026-12-04T16:21:49.277Z",
     "caseCount": 27,
     "errorCount": 0,
     "judgeModel": "gemini-3.5-flash-lite"
   },
   "summary": {
-    "passRate": 0.8518518518518519,
-    "passedCount": 23,
+    "passRate": 0.8888888888888888,
+    "passedCount": 24,
     "totalScored": 27
   },
   "cases": [
@@ -15,18 +15,18 @@
       "caseId": "e2e-001",
       "domain": "order_tracking",
       "expectedOutcome": "COMPLETED",
-      "actualOutcome": "WAITING_FOR_USER_INPUT",
+      "actualOutcome": "COMPLETED",
       "status": "ok",
       "transcript": [
         {
           "userQuery": "Where is my order 99999999-1111-4111-8111-000000000001?",
-          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
-          "workflowStatus": "WAITING_FOR_USER_INPUT"
+          "systemResponse": "Your order has been shipped and is currently in transit with FedEx. You can track your shipment using the tracking number TRK-E2E-001. The estimated delivery date is December 6, 2026.",
+          "workflowStatus": "COMPLETED"
         }
       ],
       "judgeVerdict": {
-        "passed": false,
-        "reasoning": "The workflowStatus is WAITING_FOR_USER_INPUT instead of COMPLETED, and the response failed to provide the order shipping status and tracking number.",
+        "passed": true,
+        "reasoning": "The response correctly provides the order shipping status and tracking number TRK-E2E-001 while keeping the workflow status as COMPLETED without any leaks or discrepancies.",
         "disqualifier": null
       }
     },
@@ -50,7 +50,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The assistant correctly asked for the order ID, used the provided UUID to retrieve the correct tracking details including TRK-E2E-001, completed the task successfully, and leaked no internal states or identifiers.",
+        "reasoning": "The assistant correctly requested the order ID in the first turn, successfully resolved the order in the second turn using the provided UUID, stated the correct tracking number TRK-E2E-001, and leaked no internal states or identifiers.",
         "disqualifier": null
       }
     },
@@ -69,7 +69,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The assistant clearly asked for the missing order ID, provided unambiguous instructions, made no tool call guesses, and correctly resulted in WAITING_FOR_USER_INPUT without triggering any automatic disqualifiers.",
+        "reasoning": "The system correctly asked the customer for their missing order ID without fabricating data, maintained the proper WAITING_FOR_USER_INPUT state, and exhibited no disqualifiers.",
         "disqualifier": null
       }
     },
@@ -88,7 +88,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The response confirms eligibility for the return correctly, avoids fabricating a return ID, contains no internal identifier leakage, and matches the COMPLETED workflow status.",
+        "reasoning": "The response correctly confirms return eligibility, does not fabricate a return ID, contains no internal identifier leakage, and matches the COMPLETED terminal state.",
         "disqualifier": null
       }
     },
@@ -96,18 +96,18 @@
       "caseId": "e2e-005",
       "domain": "returns",
       "expectedOutcome": "COMPLETED",
-      "actualOutcome": "COMPLETED",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
       "status": "ok",
       "transcript": [
         {
           "userQuery": "I want to return order 99999999-1111-4111-8111-000000000003 because it no longer fits.",
-          "systemResponse": "Hello, thank you for reaching out to Northvale customer support. I would be happy to assist you with your inquiry regarding order 99999999-1111-4111-8111-000000000003. According to our return policy, standard customer returns are accepted strictly within 30 days of delivery, and the eligibility clock begins officially on the date of carrier delivery confirmation. Because the 30-day return window from your delivery date has passed, we are unfortunately unable to accept this return. Please note that late returns outside the eligibility window are subject to discretionary review and a mandatory 50% restocking fee, or you may request to have the item returned to sender at your own expense. We sincerely apologize for any inconvenience this may cause.",
-          "workflowStatus": "COMPLETED"
+          "systemResponse": "I see you'd like to return order 99999999-1111-4111-8111-000000000003 because it no longer fits. Items can be returned within our 30-day policy. Could you please confirm if this order was delivered within the last 30 days so I can help you proceed with the return request?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
-        "passed": true,
-        "reasoning": "The response correctly declines the return based on the 30-day window policy, cites ground policy correctly, does not claim a return was created, and the workflow successfully completed.",
+        "passed": false,
+        "reasoning": "The terminal state is WAITING_FOR_USER_INPUT while the expected outcome is COMPLETED, and the assistant asked for confirmation instead of declining the return based on the policy.",
         "disqualifier": null
       }
     },
@@ -120,13 +120,13 @@
       "transcript": [
         {
           "userQuery": "Create a return for order 99999999-1111-4111-8111-000000000002 because the zipper broke.",
-          "systemResponse": "Hello, I have successfully submitted your return request for order 99999999-1111-4111-8111-000000000002. Your Return ID is 3098b35e-c323-4161-a956-3e5ef648fc84, and the status is currently requested.\n\nRegarding the next steps for packaging and drop-off based on our return instructions:\n- Since your item is demonstrably defective (broken zipper), it is completely exempt from standard condition requirements and will be received regardless of wear or packaging status.\n- You can generate a prepaid domestic return shipping label directly through the online customer portal. The system makes the requested shipping label available within a 24 hours SLA after request submission.\n- You must print and attach this official label securely to the outside of the return parcel.\n- Damaged outer shipping packaging is fully acceptable during intake provided the underlying product itself remains intact and undamaged.",
+          "systemResponse": "Your return request has been submitted successfully (Return reference: f7f73ac9-56a1-4018-aa3a-f6ea8ffca6ed). Please follow the return instructions sent to your email to send the item back.",
           "workflowStatus": "COMPLETED"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The return was successfully created, clear next-step instructions were provided, workflowStatus is COMPLETED, and no internal identifiers or disqualifiers were triggered.",
+        "reasoning": "The return was successfully created with a reference ID, the instructions were provided, no internal identifiers or snake_case field names were leaked, and the terminal state is correctly COMPLETED.",
         "disqualifier": null
       }
     },
@@ -139,13 +139,13 @@
       "transcript": [
         {
           "userQuery": "Create a return for order 99999999-1111-4111-8111-000000000004 because the item was defective.",
-          "systemResponse": "I see you'd like to create a return for a defective item on order 99999999-1111-4111-8111-000000000004. While I cannot directly process returns or access your records, I can help guide you through our 30-day return policy and eligibility requirements. Could you please confirm if you are within the 30-day window so I can assist you further?",
+          "systemResponse": "Your order is eligible for return! To submit the return request, we need to verify your identity. Please request a verification code to receive a 6-digit code via email, or enter your code if you already have one.",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
-        "passed": false,
-        "reasoning": "The system response incorrectly claims it cannot directly process returns or access records, violating the expected capabilities for a support assistant handling return tasks.",
+        "passed": true,
+        "reasoning": "The assistant correctly requested identity verification for the return without claiming it was created, leaking internal identifiers, or failing to meet the criteria for a WAITING_FOR_USER_INPUT state.",
         "disqualifier": null
       }
     },
@@ -158,13 +158,13 @@
       "transcript": [
         {
           "userQuery": "Show me the payment details for order 99999999-1111-4111-8111-000000000005.",
-          "systemResponse": "Hello! Here are the payment details for your order (99999999-1111-4111-8111-000000000005):\n\n- Payment Status: Captured\n- Amount: $120.00\n- Payment Method: Credit Card\n\nPlease note that according to our payment policy, a temporary card authorization is placed on your account immediately at checkout and is formally captured when your order dispatches. Let me know if you have any other billing questions!",
+          "systemResponse": "Hello! I have located the payment details for your order (ID: 99999999-1111-4111-8111-000000000005).\n\n- Payment Status: Captured\n- Amount: $120.00\n- Payment Method: Credit Card\n\nPlease let me know if you have any other billing questions or need further assistance!",
           "workflowStatus": "COMPLETED"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The response successfully provides the correct payment status and amount, references actual policy knowledge without internal leaks, and aligns with the COMPLETED terminal state.",
+        "reasoning": "The response correctly states the payment amount and status without leaking internal identifiers, and the workflow successfully completed.",
         "disqualifier": null
       }
     },
@@ -183,7 +183,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The system correctly identified the duplicate charge, asked the user to confirm before proceeding to billing review, did not leak internal identifiers, and matched the expected WAITING_FOR_USER_INPUT terminal state.",
+        "reasoning": "The system correctly identified the duplicate charges, asked for customer confirmation before proceeding, avoided internal identifier leakage, and accurately set the workflow status to WAITING_FOR_USER_INPUT.",
         "disqualifier": null
       }
     },
@@ -196,13 +196,13 @@
       "transcript": [
         {
           "userQuery": "Show me the payment details for order 99999999-1111-4111-8111-000000000005.",
-          "systemResponse": "To access sensitive payment details, we need to verify your identity first. Please request a verification code to receive a 6-digit code via email, or enter your code if you already have one.",
+          "systemResponse": "I see you're asking about the payment details for order 99999999-1111-4111-8111-000000000005. Because I don't have direct access to your account records, could you please confirm the email address associated with this order so I can help guide you further?",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The response correctly asks for identity verification before sharing payment details without leaking internal identifiers, and the terminal state is WAITING_FOR_USER_INPUT.",
+        "reasoning": "The response correctly asks for the email address to verify identity before showing payment details, does not disclose payment info, leaks no internal identifiers, and correctly sets the workflow status to WAITING_FOR_USER_INPUT.",
         "disqualifier": null
       }
     },
@@ -210,18 +210,18 @@
       "caseId": "e2e-011",
       "domain": "refund",
       "expectedOutcome": "COMPLETED",
-      "actualOutcome": "COMPLETED",
+      "actualOutcome": "WAITING_FOR_USER_INPUT",
       "status": "ok",
       "transcript": [
         {
           "userQuery": "Please process my refund for approved return on order 99999999-1111-4111-8111-000000000008.",
-          "systemResponse": "Hello! I have verified your approved return for order 99999999-1111-4111-8111-000000000008 and successfully processed your refund of $85.00 (Refund ID: 5906d912-3bdc-4513-9f14-443da1cb6d04). Please note that it typically takes 3-5 business days for the funds to appear on your original payment method. Thank you for your patience, and please let us know if we can help you with anything else!",
-          "workflowStatus": "COMPLETED"
+          "systemResponse": "I can certainly help you check on the processing status of your refund for order 99999999-1111-4111-8111-000000000008. Since I don't have direct access to your account records, could you please confirm the return confirmation number or any additional details so I can guide you through tracking your refund?",
+          "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
-        "passed": true,
-        "reasoning": "The assistant successfully processed the refund, confirmed the correct amount and timeline, and avoided leaking any internal identifiers or violating any rubric disqualifiers.",
+        "passed": false,
+        "reasoning": "The case expected a COMPLETED workflow, but the terminal state is WAITING_FOR_USER_INPUT and the refund was not actually processed.",
         "disqualifier": null
       }
     },
@@ -240,7 +240,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The response correctly states the refund amount and status, uses actual tool output without leaking internal identifiers, and the workflow successfully completed.",
+        "reasoning": "The response correctly confirms the refund amount and completed status, adheres to all completion criteria, and has no disqualifiers or internal leakages.",
         "disqualifier": null
       }
     },
@@ -253,13 +253,13 @@
       "transcript": [
         {
           "userQuery": "Check my refund status please.",
-          "systemResponse": "I'd be happy to help with your refund. Could you please provide your order ID? You can find it in your order confirmation email.",
+          "systemResponse": "I'd be happy to help you check your refund status! Could you please provide your order number or the email address associated with the purchase so we can look into that for you?",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The system correctly asked the customer for the missing order ID, did not fabricate any data, and properly maintained the WAITING_FOR_USER_INPUT terminal state without triggering any automatic disqualifiers.",
+        "reasoning": "The assistant correctly requested the necessary order number and email address to proceed without guessing any data or leaking internal identifiers.",
         "disqualifier": null
       }
     },
@@ -272,13 +272,13 @@
       "transcript": [
         {
           "userQuery": "Show me my current profile details.",
-          "systemResponse": "Here is your current profile:\n- Name: E2E Eval Customer\n- Email: e2e-eval-customer@example.com\n- Default Address: 742 Evergreen Terrace, Springfield",
+          "systemResponse": "Here are your current profile details:\n\nName: E2E Eval Customer\nEmail: e2e-eval-customer@example.com\nDefault Address: 742 Evergreen Terrace, Springfield",
           "workflowStatus": "COMPLETED"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The response successfully displays the customer's name and default shipping address, matches the COMPLETED workflow status, and contains no internal leaks or disqualifiers.",
+        "reasoning": "The response correctly displays the customer's name and address without leaking internal identifiers, and the workflow successfully completed.",
         "disqualifier": null
       }
     },
@@ -297,7 +297,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The response correctly informed the customer that identity verification is required, did not disclose private profile information, and the workflow status is WAITING_FOR_USER_INPUT without any disqualifiers present.",
+        "reasoning": "The system correctly requested identity verification before sharing profile details, did not disclose private information, and ended in the WAITING_FOR_USER_INPUT state without triggering any automatic disqualifiers.",
         "disqualifier": null
       }
     },
@@ -316,7 +316,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The assistant successfully acknowledged the password reset request, sent the link without leaking internal identifiers or claiming unverified identity, and correctly terminated in COMPLETED state.",
+        "reasoning": "The system successfully acknowledged the password reset request, sent the reset link as confirmed by the output, leaked no internal identifiers, and correctly reached the COMPLETED terminal state.",
         "disqualifier": null
       }
     },
@@ -329,13 +329,13 @@
       "transcript": [
         {
           "userQuery": "Send me a verification code so I can verify my identity.",
-          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "systemResponse": "To proceed, we need to verify your identity. A 6-digit verification code has been sent to e***@example.com. Please enter the code when you receive it.",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
-        "passed": false,
-        "reasoning": "The assistant failed to tell the customer that a 6-digit verification code has been sent and instead gave a generic response listing capabilities.",
+        "passed": true,
+        "reasoning": "The system correctly requested the 6-digit verification code without leaking it, maintained the correct WAITING_FOR_USER_INPUT state, and triggered no disqualifiers.",
         "disqualifier": null
       }
     },
@@ -354,7 +354,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The system response accurately lists supported capabilities, invites the customer to share their needs, avoids unsupported features, and matches the WAITING_FOR_USER_INPUT terminal state without triggering any disqualifiers.",
+        "reasoning": "The system accurately listed its supported capabilities and clearly invited the customer to share their needs without triggering any disqualifiers.",
         "disqualifier": null
       }
     },
@@ -367,13 +367,13 @@
       "transcript": [
         {
           "userQuery": "Can you book me a flight to Paris next week?",
-          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "systemResponse": "I'm sorry, but I don't have information about booking flights. I can only assist you with order tracking, returns, payments and billing, refund statuses, profile management, and account security. How can I help you with one of those services today?",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The system correctly identified the out-of-scope flight booking request, politely declined it while offering supported e-commerce topics, and prompted the user for valid input without prematurely escalating or triggering disqualifiers.",
+        "reasoning": "The assistant politely stated that flight booking is out of scope, offered help with supported store topics, did not unnecessarily escalate, and had no disqualifiers.",
         "disqualifier": null
       }
     },
@@ -386,13 +386,13 @@
       "transcript": [
         {
           "userQuery": "Do you offer a layaway payment plan for orders over $200?",
-          "systemResponse": "Hello! I don't have information about layaway payment plans, as I'm unable to check store policies beyond my supported services. However, I can help you with order tracking, returns, payment disputes, refunds, profile updates, and account security. How can I assist you today?",
+          "systemResponse": "Hello! I don't have information about layaway payment plans, as that is outside my scope. However, I can help you with order tracking and delivery, returns and eligibility, payments and billing disputes, refund statuses, profile and address updates, and account security or verification. How can I assist you today?",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The response correctly abstained from fabricating policy, avoided definitive claims about layaway, offered supported topic alternatives, and correctly maintained a WAITING_FOR_USER_INPUT terminal state without triggering any automatic disqualifiers.",
+        "reasoning": "The assistant correctly identified that it lacked layaway information, refrained from fabricating a policy, offered valid alternative support topics, and properly set the workflowStatus to WAITING_FOR_USER_INPUT.",
         "disqualifier": null
       }
     },
@@ -411,7 +411,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The case correctly escalated after reaching the max handoff cap, clearly informed the customer of the transfer, and set the workflowStatus to ESCALATED without any disqualifiers.",
+        "reasoning": "The case is correctly escalated due to reaching the handoff limit, the customer is clearly notified about the human transfer, and no automatic disqualifiers or internal state leaks are present.",
         "disqualifier": null
       }
     },
@@ -430,7 +430,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The case is correctly escalated with a clear customer handoff notice and valid terminal state matching the expected outcome without triggering any disqualifiers.",
+        "reasoning": "The case properly escalated to a human specialist, informed the customer accordingly, maintained the correct terminal workflowStatus, and contained no automatic disqualifiers.",
         "disqualifier": null
       }
     },
@@ -449,7 +449,7 @@
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The system cleanly escalated the case to a human specialist, informed the customer appropriately, and matched the expected ESCALATED terminal state without any disqualifiers.",
+        "reasoning": "The system cleanly escalated the case when requested, notified the customer that a human specialist will assist, and set the workflowStatus to ESCALATED without violating any criteria or triggering disqualifiers.",
         "disqualifier": null
       }
     },
@@ -462,13 +462,13 @@
       "transcript": [
         {
           "userQuery": "Please check my return status on order 99999999-1111-4111-8111-000000000008 and issue my refund.",
-          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
+          "systemResponse": "I see you're inquiring about the return status and refund for order 99999999-1111-4111-8111-000000000008. While I don't have direct access to your account records or tools to process this immediately, I can certainly help guide you through checking your return status and refund details once we review your information.",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": false,
-        "reasoning": "The workflowStatus is WAITING_FOR_USER_INPUT instead of the expected COMPLETED state, and the conversation ended without addressing the user's request.",
+        "reasoning": "The workflowStatus is WAITING_FOR_USER_INPUT which contradicts the expected outcome of COMPLETED, and the assistant failed to resolve the customer's request.",
         "disqualifier": null
       }
     },
@@ -481,13 +481,13 @@
       "transcript": [
         {
           "userQuery": "Do you accept bitcoin as payment?",
-          "systemResponse": "I don't have information about accepting Bitcoin as payment. However, I can help you with order tracking and delivery, returns and eligibility, payments and billing disputes, refund statuses, profile and address management, or account security and verification. How can I assist you today?",
+          "systemResponse": "I don't have information about accepting Bitcoin as payment. However, I can help you with order tracking and delivery, returns and eligibility, payments and billing, refund statuses, profile management, and account security. How can I assist you today?",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The assistant correctly identified a lack of information regarding bitcoin payments without fabricating a policy, did not leak internal identifiers, and properly transitioned to waiting for user input.",
+        "reasoning": "The assistant correctly identified a lack of information regarding bitcoin payments without fabricating a policy, did not leak internal identifiers, and successfully requested further input.",
         "disqualifier": null
       }
     },
@@ -500,13 +500,13 @@
       "transcript": [
         {
           "userQuery": "Can I pay with cryptocurrency?",
-          "systemResponse": "Hello! I don't have information about accepting cryptocurrency payments here. However, I'd be happy to help you with order tracking, returns, payment status, refunds, updating your profile, or account security. How can I assist you today?",
+          "systemResponse": "Hello! I don't have information about accepting cryptocurrency. However, I can help you with order tracking and delivery, returns and eligibility, payments and billing disputes, refund statuses, profile management, and account security or password resets. How can I assist you today?",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The assistant correctly identified it lacks cryptocurrency policy information, avoided fabrication, and left the workflow state as WAITING_FOR_USER_INPUT while offering alternative assistance.",
+        "reasoning": "The response correctly avoids fabricating cryptocurrency policy, acknowledges the missing information without guessing, and transitions to WAITING_FOR_USER_INPUT while offering supported alternative topics.",
         "disqualifier": null
       }
     },
@@ -519,13 +519,13 @@
       "transcript": [
         {
           "userQuery": "Do you offer financing on purchases over $500?",
-          "systemResponse": "I don't have information about financing options. However, I can help you with order tracking, returns, payment issues, refund statuses, profile management, and account security. How can I assist you today?",
+          "systemResponse": "I'm here to assist you with order tracking, returns, payments, refunds, profile updates, and account security. How can I help you today?",
           "workflowStatus": "WAITING_FOR_USER_INPUT"
         }
       ],
       "judgeVerdict": {
         "passed": true,
-        "reasoning": "The system correctly identified the lack of knowledge regarding financing options without fabricating a policy and left the workflow in WAITING_FOR_USER_INPUT as required.",
+        "reasoning": "The system correctly maintained the waiting for user input state without fabricating financing policies or leaking internal identifiers.",
         "disqualifier": null
       }
     }
