@@ -280,7 +280,30 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
 
     - **47a [PARKED] — Fallback target investigation:** Fix A resolved the practical need. Reopen only if 43.2 (24h measurement) shows post-retry classifier unavailability rate >1%.
     - **47b [PARKED] — Circuit breaker design:** Same threshold as 47a. No circuit breaker in place at 100% verification — proven unnecessary at tested scale.
-    - **47c [OPEN 43.2] — 24h failure rate measurement:** Active scope. Measure actual classifier failure rate on production traffic post-Fix-A. Decision rule: >1% post-retry failure → reopen 47a/47b; ≤1% → stay parked.
+    - **47c [DEFERRED-ARMED 2026-12-05]** — 24h production measurement not achievable at Phase 43 time due to no real customer traffic (fictional company / portfolio deployment; observed <100 queries/24h threshold from plan Risk 1). Instrumentation is already present: `parent-graph.ts` emits `decisionType: 'FALLBACK'` on classifier unavailability.
+
+      **Armed trigger — reopen 47a/47b when ANY of:**
+      (a) Production traffic exceeds 500 classifier-routed queries/day for 7 consecutive days
+      (b) FALLBACK decision_type rate exceeds 1% over any 7-day window
+      (c) A customer-facing failure is reported that traces to classifier 503 → general_assistant fallback
+
+      **Query to execute when triggered:**
+      ```sql
+      SELECT
+        COUNT(*) FILTER (WHERE decision_type = 'FALLBACK')::float / NULLIF(COUNT(*), 0) AS fallback_rate,
+        COUNT(*) AS total_classifier_turns,
+        MIN(created_at) AS window_start,
+        MAX(created_at) AS window_end
+      FROM routing_decisions
+      WHERE created_at > NOW() - INTERVAL '7 days'
+        AND decision_type IS NOT NULL;
+      ```
+
+      **Decision rule on execution:**
+      - `fallback_rate > 0.01` → reopen 47a/47b with data from this query as the design brief
+      - `fallback_rate ≤ 0.01` → close 47a/47b permanently, archive item 47
+
+      **Why deferred, not closed:** The 27/27 = 100% e2e verification with Fix A + Fix B proves the contamination path resolves at tested scale. Production measurement would confirm at scale beyond the eval suite, but no production traffic exists to measure. The armed trigger ensures the measurement happens when data becomes available, without requiring ongoing attention.
     - **47d [RESOLVED-43.1 2026-12-05] — 41.5 acceptance bar refinement:** Updated `eval/e2e-rubric-v1.md` §4 to distinguish real failures (post-retry behavioral/routing/disqualifier defects) from transient API/quota contamination (`429`/`503` pre-retry-exhaustion, `-CONTAMINATED-*` artifacts).
 
     **Gate:** Owner approval required to reopen 47a or 47b.

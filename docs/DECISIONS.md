@@ -525,3 +525,12 @@ Phase 42's 41.5 acceptance verification was re-run after Fix A (client.ts 503 re
 - Tag `phase-42-done` message records "27-case expansion at 88.9%" — reflects pre-fix state at tagging time. Tag NOT amended (immutable historical record). Post-fix state is 100%; addendum here supersedes for future readers.
 - **Sample-size caveat:** 27 cases at 100% is "all designed cases pass," not "end-to-end reliability is perfect." Real production traffic will surface new edges. Phase 43 item 47c (24h production measurement) is the real signal.
 - **Phase 43 scope impact:** 47a/47b (fallback target + circuit breaker) now PARKED pending 47c measurement. Only 47c (measurement) and 47d (acceptance bar refinement) remain as active scope.
+
+## Phase 43 — Classifier Resilience Measurement & Acceptance Bar (2026-12-05)
+
+- **Verdict:** COMPLETE with 47c deferred-armed.
+- **43.1 (47d) — CLOSED at 017d872:** `eval/e2e-rubric-v1.md` §4 added, distinguishing real failures (post-retry behavioral/routing/disqualifier defects) from contamination (429/503 pre-retry-exhaustion, `-CONTAMINATED-*` artifacts).
+- **43.2 (47c) — DEFERRED-ARMED:** 24h production measurement not achievable because there is no real production traffic (fictional company / portfolio demo; <100 queries/24h threshold from plan Risk 1). Instrumentation already exists (`decisionType: 'FALLBACK'` in `parent-graph.ts`). Armed trigger and executable SQL query documented in OPEN-DECISIONS.md item 47c.
+- **47a/47b — PARKED, armed-trigger reopening:** Fallback target investigation and circuit breaker design remain parked. They reopen under the 47c armed trigger (fallback_rate >1% over 7-day window with sufficient traffic).
+- **Rationale for deferral-not-closure:** Phase 42's 27/27 = 100% e2e verification proved Fix A + Fix B resolve the contamination path fully at tested scale (N=27 e2e + N=40 routing + N=32 tool selection). Production measurement would confirm beyond the eval suite, but no production traffic exists. Deferring-with-trigger respects the measurement-first discipline without stalling on unavailable data.
+- **Files:** `eval/e2e-rubric-v1.md`, `docs/OPEN-DECISIONS.md` (item 47), `docs/plans/phase-43-classifier-resilience.md`.

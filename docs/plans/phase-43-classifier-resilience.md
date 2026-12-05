@@ -1,4 +1,6 @@
-# Phase 43 — Classifier Resilience Measurement & Acceptance Bar Refinement — PLAN (status: APPROVED)
+# Phase 43 — Classifier Resilience Measurement & Acceptance Bar Refinement — PLAN (status: DONE)
+
+> **Closeout note:** 47c deferred-armed; 43.1 complete; 43.2 deferred with armed trigger per OPEN-DECISIONS item 47c.
 
 ## 1. Goal
 Post-Phase-42 100% verification (27/27 e2e) demonstrated Fix A (client.ts 503 retry) + Fix B (runner contamination retry) resolve the 503→fallback contamination path fully. Phase 43's remaining work is:

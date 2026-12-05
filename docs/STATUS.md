@@ -3,8 +3,8 @@
 Last verified suite figure reported: Server 812+ passing (21 skipped), Client 150/150 passing (962+ total passing). Server baseline test count: 647 (Phase 41 baseline: 799). Client baseline test count: 144.
 
 ## Phase state
-- Phase 42 COMPLETE (with documented infrastructure caveat on 41.5 27-case expansion). 27 items closed. 41.1=100%/92.5%, 41.2=100%, 41.3=364/364, 41.5=95.8% (24-case). 27-case expansion post-fix verification pending quota reset — retry in Phase 43.
-- Phase 43 OPEN (Planning): Classifier fallback resilience under API 503 + 27-case clean verification (`OPEN-DECISIONS.md` item 47a–d).
+- Phase 43 COMPLETE. 47d (acceptance bar refinement) closed at 017d872. 47c (24h production measurement) deferred-armed — no production traffic to measure; trigger conditions documented in OPEN-DECISIONS.md item 47c. 47a/47b remain parked per trigger rule.
+- Phase 42 COMPLETE (27/27 = 100.0% post-fix e2e verification recorded at 0207358). 27 items closed. 41.1=100%/92.5%, 41.2=100%, 41.3=364/364, 41.5=95.8% (24-case) / 100.0% (27-case post-fix).
 - Phase 41.5 End-to-End: PASS. 83.3% pass rate (20/24), 100% judge-human agreement on 10-case spot-check. Phase 41 complete.
 - Phase 41.3 Tool Gating Matrix: 364/364 cells verified (100%); no gate.ts/permissions.ts changes needed.
 - Phase 41.4 Checkpoint/Resume: 3/3 restart scenarios preserve full ConversationState (100%).
