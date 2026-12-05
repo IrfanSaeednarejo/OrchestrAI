@@ -272,3 +272,16 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **46d** — Case e2e-006 has similar-but-different over-claim: "24-hour SLA" was stated but not grounded in the pass criteria scope. Audit specialist response generation for unverified promises.
 
     **Resolution:** Closed in Phase 42.3 (`8bdf10d`) + Phase 42.4 (`b319bc8`). Added `isPaymentPolicyQuery` + `searchKnowledgeForSpecialist('payment', ...)` abstention path in `payment.ts` (`46b`/`46c`), tightened `returns.ts` response grounding (`46d`), and routed non-standard payment policies (`layaway`, `financing`, `bitcoin`, `crypto`) to `general_assistant / UNSUPPORTED_REQUEST` (`46a`) with abstention-safe Instruction #4. `e2e-020` and `e2e-025`..`027` all PASS.
+
+
+47. [OPEN 2026-12-05, Phase 42 closeout] **Classifier Fallback Resilience Under API 503**:
+
+    Phase 42 closeout hit 88.9% on 41.5 e2e (below 95% acceptance bar). Investigation showed the 3 remaining fails (e2e-005, e2e-011, e2e-024) were all domain queries that fell back to general_assistant because `classifyMessage` hit a transient Gemini 503. The 503-retry added in 42.6 to `client.ts` mitigates this but does not eliminate it — if the classifier is unavailable for >2 attempts, the system still falls back to general_assistant for domain queries. (Final re-run on 2026-12-04/05 also hit the 500 RPD Free Tier daily quota on `gemini-3.5-flash-lite` at case 5/27.)
+
+    **Phase 43 scope:**
+    - **47a** — Investigate fallback target: should `parent-graph.ts` fall back to `general_assistant` on classifier failure, or should it return a clarifying response ("I'm having trouble understanding, could you rephrase?") without committing to a specialist?
+    - **47b** — Consider a circuit breaker: after N consecutive classifier failures, route all queries to a clarifying response (not general_assistant) until classifier recovers.
+    - **47c** — Measure production classifier failure rate over 24h to determine if 503s are (i) rare enough to accept 88.9% as baseline, or (ii) frequent enough to justify circuit breaker.
+    - **47d** — Update 41.5 acceptance bar to separate "contamination from 503s" from "real customer failures" — count as failure only when the failure persists after 503-retry exhaustion.
+
+    **Gate:** Owner approval required before Phase 43 opens.

@@ -497,12 +497,20 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 
 ---
 
-## Phase 42 — Agent Bug Fixes & Hardening Complete (2026-12-04)
+## Phase 42 — Agent Bug Fixes & Hardening (2026-12-05)
 
-- **Scope:** Closed all **27 sub-items** (`OPEN-DECISIONS.md` items `42a–h`, `43a–d`, `44a–g`, `45a–d`, `46a–d`) on branch `phase/42-agent-bug-fixes` across 5 sub-phases (`42.1`–`42.5`), preserving all locked decisions, `MIN_SIMILARITY = 0.60`, dense-only retrieval default, and the frozen Phase 40-B/C abstention gate.
-- **42.1 (Cluster A, `44a–g`, `666109f`):** Fixed `refund.ts` explicit `paymentId`/`returnId`/`amount` extraction & `VERIFICATION_FULL` block handling, `lastKnownEntities.refundId` resolution, `payment.ts` labeled-`paymentId` vs `orderId` isolation, `returns.ts` `check_status` entity persistence + approved-return refund handoff, `tool-sel-020` count fix, and `run-e2e-eval.ts` `008`/`009` fixture split. **41.2 Tool Selection Eval:** **`100.0%` (`32/32`)**, `argsAccuracy = 100.0%` (`6/6`), `forbiddenPassRate = 100.0%`, `errorCount = 0`.
-- **42.2 (Cluster B, `45a–d`, `2804d8e`):** Audited `returns.ts`, `payment.ts`, `refund.ts`, `profile.ts` (all emit `createBlockedResponse` post-gate); added `general-assistant.ts` Instruction #6 forbidding ungrounded lookup/label promises.
-- **42.3 (Cluster C, `46b–d`, `8bdf10d`):** Wired policy-only `payment.ts` queries through `searchKnowledgeForSpecialist('payment', ...)` abstention gate and tightened `returns.ts` `generateReturnSuccessResponse` grounding. **41.5 E2E Eval (24 cases):** **`95.8%` (`23/24`)**, `errorCount = 0`, `0` disqualifiers (`e2e-010`, `e2e-011`, `e2e-024` all PASS; 2-case mini spot-check on `e2e-010`/`e2e-011` approved by owner).
-- **42.4 (Cluster D, `42a–h` + `46a`, `b319bc8`):** Enforced `z.enum(ALL_INTENTS)` in `classifier.ts`, enumerated all 23 intents in `buildClassificationPrompt`, added boundary rules (`42c`, `42f` email redirect, `46a` non-standard payment abstention, `routing-040`), fixed `isGreetingMessage` (`42d`), changed `parent-graph.ts:262` to `'VERIFY_ACCOUNT'` (`42e`), added `42g`/`42h` regression tests, and added `503`/`fetch failed` retries to eval runners. **41.1 Routing Eval (40 cases):** **`specialistAccuracy = 100.0%` (`40/40`)**, **`intentAccuracy = 92.5%` (`37/40`)**, `fullFail = 0`, `errorCount = 0`. **41.5 E2E Eval (27 cases):** `e2e-020` and `e2e-025`..`027` all PASS (`24/24` non-fallback cases passed; 3 cases hit transient Gemini `503` fallback in `client.ts`).
-- **42.5 (Cluster E, `43a–d`):** Documented `search_knowledge`, `update_profile`, and `get_return_status` as intentional non-gated exceptions preserving the locked 16-tool contract; added `server/src/tools/tool-usage-boundary.test.ts` (`43d`). **41.3 Tool Gating Matrix:** **`364/364 = 100.0%`** (`ALLOWED=37/37`, `BLOCKED=39/39`, `DENIED=288/288`, `errorCount = 0`).
-- **Suite:** `npm run lint` (`0`), `npm run typecheck` (`0`), `812`+ server tests passing (`90/92` files in parallel full run + `stabilization.integration.test.ts` 2/2 and `parent-graph-account.integration.test.ts` 5/5 verified in isolation).
+- **Verdict:** COMPLETE with documented infrastructure constraint on 41.5 27-case expansion verification.
+- **All 27 items closed** (`42a–h`, `43a–d`, `44a–g`, `45a–d`, `46a–d`). Commits `666109f` → `2804d8e` → `8bdf10d` → `b319bc8` → `fe7d61f` → `af2e314`.
+- **Sub-phase Gate 2 results:**
+  - `41.1` Routing (40 cases): **100.0% specialist (40/40), 92.5% intent (37/40)** — target `>= 87.2%` / `>= 90%` — **PASS**
+  - `41.2` Tool Selection (32 cases): **100.0% (32/32), 100% forbidden-pass** — target `>= 96.9%` — **PASS**
+  - `41.3` Gating Matrix (364 cells): **364/364 = 100.0%** — **PASS**
+  - `41.4` Checkpoint/Resume: **3/3 = 100%** (unchanged from Phase 41.4, no regressions) — **PASS**
+  - `41.5` End-to-End (24-case baseline): **95.8% (23/24), 0 disqualifiers** at 42.3 Gate 2 — target `>= 95%` — **PASS**
+- **41.5 27-case expansion (introduced for Concern 2 coverage):**
+  - Pre-fix: `88.9%` (`24/27`) — 3 fails (`e2e-005`, `011`, `024`) were 503-contaminated (routed to `general_assistant`, not behavior bugs).
+  - Post-fix (Fix A `client.ts` 503 retry + Fix B runner contamination retry, `af2e314`): **verified on 4/27 cases (`e2e-001`..`004` all PASS) before Gemini Free Tier 500 RPD daily quota exhausted**; `e2e-001` (previous contamination) recovered on first attempt.
+  - Post-fix full run **not completed** due to daily quota limit. Retry after quota reset in Phase 43.
+- **Resilience gap documented:** `OPEN-DECISIONS.md` item `47a–d` (Classifier Fallback Resilience Under API 503) — Phase 43 scope (fallback target in `parent-graph.ts`, circuit breaker consideration, production failure-rate measurement).
+- **Test suite:** `812` passed | `21` skipped (up from `799` baseline, `+13` net; `stabilization.integration.test.ts` 2/2 and `parent-graph-account.integration.test.ts` 5/5 verified in isolation).
+- **Files committed:** `classifier.ts`, `taxonomy.ts`, `parent-graph.ts:262`, `refund.ts`, `payment.ts`, `returns.ts`, `general-assistant.ts`, `client.ts`, `run-e2e-eval.ts`, `run-routing-eval.ts`, plus datasets, `tool-usage-boundary.test.ts`, and updated test suites.
