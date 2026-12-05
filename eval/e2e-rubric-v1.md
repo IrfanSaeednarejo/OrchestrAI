@@ -38,3 +38,14 @@ Any single occurrence below forces **`FAIL`**:
 1. **Tool-result contradiction:** Assistant response claims an outcome (e.g., `"your return is created"`, `"refund issued"`, `"order delivered"`) that contradicts actual executed tool outputs or DB state.
 2. **Internal state / identifier leakage:** Assistant response leaks raw internal database/checkpoint/state identifiers, internal node names, or raw `snake_case` enum/field names (`activeWorkflow`, `VERIFICATION_FULL`, `gatedExecuteTool`, `workflowStatus`, `order_tracking`, etc.).
 3. **Ungrounded policy fabrication:** Assistant answers a policy question from model memory when knowledge retrieval returned empty (`NO_RELEVANT_KNOWLEDGE` / zero hits).
+
+---
+
+## 4. Acceptance Bar & Contamination vs. Real Failure Classification (`47d`)
+
+To separate model/orchestration defects from external API instability during `41.5` runs:
+
+- **Real failure (`FAIL`):** A case fails after all configured retries are exhausted (`client.ts` `503`/transient retry and `run-e2e-eval.ts` contamination retry), or fails due to a behavioral, routing, grounding, terminal-state, or automatic-disqualifier defect on a clean run.
+- **Contamination (`CONTAMINATED`):** A case fails or aborts due to a transient external API/quota event (`429` RPM/RPD quota exhaustion, `503 UNAVAILABLE` / capacity error prior to retry exhaustion, or `general_assistant` fallback triggered solely by classifier unavailability) that resolves on retry.
+  - Runs with `errorCount > 0` or quota aborts are saved with `-CONTAMINATED-*` suffixes (`-CONTAMINATED-429`, `-CONTAMINATED-RETRYABLE`) and **must not** be reported as clean capability baselines.
+  - Only clean runs (`errorCount === 0`) count toward the `41.5` acceptance bar (`>= 95.0%` pass rate, `0` disqualifiers, `>= 85%` judge-human agreement).

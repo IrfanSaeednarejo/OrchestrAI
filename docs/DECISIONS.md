@@ -514,3 +514,23 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Resilience gap documented:** `OPEN-DECISIONS.md` item `47a–d` (Classifier Fallback Resilience Under API 503) — Phase 43 scope (fallback target in `parent-graph.ts`, circuit breaker consideration, production failure-rate measurement).
 - **Test suite:** `812` passed | `21` skipped (up from `799` baseline, `+13` net; `stabilization.integration.test.ts` 2/2 and `parent-graph-account.integration.test.ts` 5/5 verified in isolation).
 - **Files committed:** `classifier.ts`, `taxonomy.ts`, `parent-graph.ts:262`, `refund.ts`, `payment.ts`, `returns.ts`, `general-assistant.ts`, `client.ts`, `run-e2e-eval.ts`, `run-routing-eval.ts`, plus datasets, `tool-usage-boundary.test.ts`, and updated test suites.
+
+### Phase 42 Post-Fix Verification (2026-12-05, post-closeout)
+
+Phase 42's 41.5 acceptance verification was re-run after Fix A (client.ts 503 retry) + Fix B (runner contamination retry) at commit af2e314, with Gemini quota reset.
+
+- **Result: 27/27 = 100.0% pass rate, errorCount=0, 0 disqualifiers.**
+- All previously-contaminated cases (e2e-001, 005, 007, 011, 017, 020, 024) now PASS with behavior-correct judge verdicts — e2e-011 processed the $85.00 refund, e2e-020 abstained from layaway fabrication, e2e-005 grounded the 30-day window decline in policy.
+- Fix A + Fix B resolve the 503→fallback contamination path fully at scale.
+- Tag `phase-42-done` message records "27-case expansion at 88.9%" — reflects pre-fix state at tagging time. Tag NOT amended (immutable historical record). Post-fix state is 100%; addendum here supersedes for future readers.
+- **Sample-size caveat:** 27 cases at 100% is "all designed cases pass," not "end-to-end reliability is perfect." Real production traffic will surface new edges. Phase 43 item 47c (24h production measurement) is the real signal.
+- **Phase 43 scope impact:** 47a/47b (fallback target + circuit breaker) now PARKED pending 47c measurement. Only 47c (measurement) and 47d (acceptance bar refinement) remain as active scope.
+
+## Phase 43 — Classifier Resilience Measurement & Acceptance Bar (2026-12-05)
+
+- **Verdict:** COMPLETE with 47c deferred-armed.
+- **43.1 (47d) — CLOSED at 017d872:** `eval/e2e-rubric-v1.md` §4 added, distinguishing real failures (post-retry behavioral/routing/disqualifier defects) from contamination (429/503 pre-retry-exhaustion, `-CONTAMINATED-*` artifacts).
+- **43.2 (47c) — DEFERRED-ARMED:** 24h production measurement not achievable because there is no real production traffic (fictional company / portfolio demo; <100 queries/24h threshold from plan Risk 1). Instrumentation already exists (`decisionType: 'FALLBACK'` in `parent-graph.ts`). Armed trigger and executable SQL query documented in OPEN-DECISIONS.md item 47c.
+- **47a/47b — PARKED, armed-trigger reopening:** Fallback target investigation and circuit breaker design remain parked. They reopen under the 47c armed trigger (fallback_rate >1% over 7-day window with sufficient traffic).
+- **Rationale for deferral-not-closure:** Phase 42's 27/27 = 100% e2e verification proved Fix A + Fix B resolve the contamination path fully at tested scale (N=27 e2e + N=40 routing + N=32 tool selection). Production measurement would confirm beyond the eval suite, but no production traffic exists. Deferring-with-trigger respects the measurement-first discipline without stalling on unavailable data.
+- **Files:** `eval/e2e-rubric-v1.md`, `docs/OPEN-DECISIONS.md` (item 47), `docs/plans/phase-43-classifier-resilience.md`.
