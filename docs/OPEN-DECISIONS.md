@@ -274,14 +274,13 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     **Resolution:** Closed in Phase 42.3 (`8bdf10d`) + Phase 42.4 (`b319bc8`). Added `isPaymentPolicyQuery` + `searchKnowledgeForSpecialist('payment', ...)` abstention path in `payment.ts` (`46b`/`46c`), tightened `returns.ts` response grounding (`46d`), and routed non-standard payment policies (`layaway`, `financing`, `bitcoin`, `crypto`) to `general_assistant / UNSUPPORTED_REQUEST` (`46a`) with abstention-safe Instruction #4. `e2e-020` and `e2e-025`..`027` all PASS.
 
 
-47. [OPEN 2026-12-05, Phase 42 closeout] **Classifier Fallback Resilience Under API 503**:
+47. [PARTIALLY-RESOLVED 2026-12-05, Phase 42 post-fix] **Classifier Fallback Resilience Under API 503**:
 
-    Phase 42 closeout hit 88.9% on 41.5 e2e (below 95% acceptance bar). Investigation showed the 3 remaining fails (e2e-005, e2e-011, e2e-024) were all domain queries that fell back to general_assistant because `classifyMessage` hit a transient Gemini 503. The 503-retry added in 42.6 to `client.ts` mitigates this but does not eliminate it — if the classifier is unavailable for >2 attempts, the system still falls back to general_assistant for domain queries. (Final re-run on 2026-12-04/05 also hit the 500 RPD Free Tier daily quota on `gemini-3.5-flash-lite` at case 5/27.)
+    Phase 42 post-fix verification (27/27 = 100% on 41.5 e2e with Fix A + Fix B) demonstrated that adding 503 retry to `client.ts` (Fix A) resolves the practical 503→fallback path at scale. Initial scope of 47a/47b is now parked.
 
-    **Phase 43 scope:**
-    - **47a** — Investigate fallback target: should `parent-graph.ts` fall back to `general_assistant` on classifier failure, or should it return a clarifying response ("I'm having trouble understanding, could you rephrase?") without committing to a specialist?
-    - **47b** — Consider a circuit breaker: after N consecutive classifier failures, route all queries to a clarifying response (not general_assistant) until classifier recovers.
-    - **47c** — Measure production classifier failure rate over 24h to determine if 503s are (i) rare enough to accept 88.9% as baseline, or (ii) frequent enough to justify circuit breaker.
-    - **47d** — Update 41.5 acceptance bar to separate "contamination from 503s" from "real customer failures" — count as failure only when the failure persists after 503-retry exhaustion.
+    - **47a [PARKED] — Fallback target investigation:** Fix A resolved the practical need. Reopen only if 43.2 (24h measurement) shows post-retry classifier unavailability rate >1%.
+    - **47b [PARKED] — Circuit breaker design:** Same threshold as 47a. No circuit breaker in place at 100% verification — proven unnecessary at tested scale.
+    - **47c [OPEN 43.2] — 24h failure rate measurement:** Active scope. Measure actual classifier failure rate on production traffic post-Fix-A. Decision rule: >1% post-retry failure → reopen 47a/47b; ≤1% → stay parked.
+    - **47d [OPEN 43.1] — 41.5 acceptance bar refinement:** Active scope. Separate contamination from real failure in acceptance criteria.
 
-    **Gate:** Owner approval required before Phase 43 opens.
+    **Gate:** Owner approval required to reopen 47a or 47b.

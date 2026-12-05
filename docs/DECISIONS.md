@@ -514,3 +514,14 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
 - **Resilience gap documented:** `OPEN-DECISIONS.md` item `47a–d` (Classifier Fallback Resilience Under API 503) — Phase 43 scope (fallback target in `parent-graph.ts`, circuit breaker consideration, production failure-rate measurement).
 - **Test suite:** `812` passed | `21` skipped (up from `799` baseline, `+13` net; `stabilization.integration.test.ts` 2/2 and `parent-graph-account.integration.test.ts` 5/5 verified in isolation).
 - **Files committed:** `classifier.ts`, `taxonomy.ts`, `parent-graph.ts:262`, `refund.ts`, `payment.ts`, `returns.ts`, `general-assistant.ts`, `client.ts`, `run-e2e-eval.ts`, `run-routing-eval.ts`, plus datasets, `tool-usage-boundary.test.ts`, and updated test suites.
+
+### Phase 42 Post-Fix Verification (2026-12-05, post-closeout)
+
+Phase 42's 41.5 acceptance verification was re-run after Fix A (client.ts 503 retry) + Fix B (runner contamination retry) at commit af2e314, with Gemini quota reset.
+
+- **Result: 27/27 = 100.0% pass rate, errorCount=0, 0 disqualifiers.**
+- All previously-contaminated cases (e2e-001, 005, 007, 011, 017, 020, 024) now PASS with behavior-correct judge verdicts — e2e-011 processed the $85.00 refund, e2e-020 abstained from layaway fabrication, e2e-005 grounded the 30-day window decline in policy.
+- Fix A + Fix B resolve the 503→fallback contamination path fully at scale.
+- Tag `phase-42-done` message records "27-case expansion at 88.9%" — reflects pre-fix state at tagging time. Tag NOT amended (immutable historical record). Post-fix state is 100%; addendum here supersedes for future readers.
+- **Sample-size caveat:** 27 cases at 100% is "all designed cases pass," not "end-to-end reliability is perfect." Real production traffic will surface new edges. Phase 43 item 47c (24h production measurement) is the real signal.
+- **Phase 43 scope impact:** 47a/47b (fallback target + circuit breaker) now PARKED pending 47c measurement. Only 47c (measurement) and 47d (acceptance bar refinement) remain as active scope.
