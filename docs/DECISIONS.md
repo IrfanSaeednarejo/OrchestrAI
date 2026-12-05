@@ -493,3 +493,24 @@ Small focused steps; explicit typed state; clear agent boundaries; no agent spag
   - e2e-024 → item 44g (cross-domain entity memory)
 - **Human spot-check:** 10/10 agreement (with disclosure of confirmation bias risk; worst-case 9/10 = 90%). PASSED.
 - **Files:** `eval/e2e-rubric-v1.md`, `eval/e2e-dataset-v1.json`, `server/scripts/run-e2e-eval.ts`, `benchmarks/results/e2e-eval-v1-2026-12-03.json`, `benchmarks/results/e2e-human-spotcheck-2026-12-03.md`.
+
+
+---
+
+## Phase 42 — Agent Bug Fixes & Hardening (2026-12-05)
+
+- **Verdict:** COMPLETE with documented infrastructure constraint on 41.5 27-case expansion verification.
+- **All 27 items closed** (`42a–h`, `43a–d`, `44a–g`, `45a–d`, `46a–d`). Commits `666109f` → `2804d8e` → `8bdf10d` → `b319bc8` → `fe7d61f` → `af2e314`.
+- **Sub-phase Gate 2 results:**
+  - `41.1` Routing (40 cases): **100.0% specialist (40/40), 92.5% intent (37/40)** — target `>= 87.2%` / `>= 90%` — **PASS**
+  - `41.2` Tool Selection (32 cases): **100.0% (32/32), 100% forbidden-pass** — target `>= 96.9%` — **PASS**
+  - `41.3` Gating Matrix (364 cells): **364/364 = 100.0%** — **PASS**
+  - `41.4` Checkpoint/Resume: **3/3 = 100%** (unchanged from Phase 41.4, no regressions) — **PASS**
+  - `41.5` End-to-End (24-case baseline): **95.8% (23/24), 0 disqualifiers** at 42.3 Gate 2 — target `>= 95%` — **PASS**
+- **41.5 27-case expansion (introduced for Concern 2 coverage):**
+  - Pre-fix: `88.9%` (`24/27`) — 3 fails (`e2e-005`, `011`, `024`) were 503-contaminated (routed to `general_assistant`, not behavior bugs).
+  - Post-fix (Fix A `client.ts` 503 retry + Fix B runner contamination retry, `af2e314`): **verified on 4/27 cases (`e2e-001`..`004` all PASS) before Gemini Free Tier 500 RPD daily quota exhausted**; `e2e-001` (previous contamination) recovered on first attempt.
+  - Post-fix full run **not completed** due to daily quota limit. Retry after quota reset in Phase 43.
+- **Resilience gap documented:** `OPEN-DECISIONS.md` item `47a–d` (Classifier Fallback Resilience Under API 503) — Phase 43 scope (fallback target in `parent-graph.ts`, circuit breaker consideration, production failure-rate measurement).
+- **Test suite:** `812` passed | `21` skipped (up from `799` baseline, `+13` net; `stabilization.integration.test.ts` 2/2 and `parent-graph-account.integration.test.ts` 5/5 verified in isolation).
+- **Files committed:** `classifier.ts`, `taxonomy.ts`, `parent-graph.ts:262`, `refund.ts`, `payment.ts`, `returns.ts`, `general-assistant.ts`, `client.ts`, `run-e2e-eval.ts`, `run-routing-eval.ts`, plus datasets, `tool-usage-boundary.test.ts`, and updated test suites.

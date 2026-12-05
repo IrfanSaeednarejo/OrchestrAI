@@ -599,7 +599,7 @@ describe('Phase 12: Cross-Domain Integration Validation (All 14 Scenarios)', () 
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'account_access',
-          intent: 'ACCOUNT_SECURITY',
+          intent: 'VERIFY_ACCOUNT',
           confidence: 0.98,
           reasoning: 'Customer forgot password and requests reset.',
         }),
@@ -768,7 +768,7 @@ describe('Phase 12: Cross-Domain Integration Validation (All 14 Scenarios)', () 
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'payment',
-          intent: 'PAYMENT_STATUS',
+          intent: 'PAYMENT_INQUIRY',
           confidence: 0.96,
           reasoning: 'Customer asks about order payment status.',
         }),
@@ -800,7 +800,7 @@ describe('Phase 12: Cross-Domain Integration Validation (All 14 Scenarios)', () 
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'account_access',
-          intent: 'ACCOUNT_SECURITY',
+          intent: 'VERIFY_ACCOUNT',
           confidence: 0.96,
           reasoning: 'Customer asks for verification code.',
         }),
@@ -858,7 +858,7 @@ describe('Phase 12: Cross-Domain Integration Validation (All 14 Scenarios)', () 
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'returns',
-          intent: 'CREATE_RETURN',
+          intent: 'RETURN_REQUEST',
           confidence: 0.97,
           reasoning: 'Customer wants to return order.',
         }),
@@ -894,7 +894,7 @@ describe('Phase 12: Cross-Domain Integration Validation (All 14 Scenarios)', () 
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'account_access',
-          intent: 'ACCOUNT_SECURITY',
+          intent: 'VERIFY_ACCOUNT',
           confidence: 0.95,
           reasoning: 'Customer asks for verification code.',
         }),
@@ -955,7 +955,7 @@ describe('Phase 12: Cross-Domain Integration Validation (All 14 Scenarios)', () 
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'account_access',
-          intent: 'ACCOUNT_SECURITY',
+          intent: 'VERIFY_ACCOUNT',
           confidence: 0.95,
           reasoning: 'Customer needs code to authenticate mid-flow.',
         }),

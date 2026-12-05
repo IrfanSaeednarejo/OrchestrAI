@@ -420,4 +420,119 @@ describe('Payment Specialist Subgraph', () => {
       );
     });
   });
+
+  describe('Phase 42.1 Cluster A Regressions (44e)', () => {
+    it('44e: does not extract labeled paymentId into orderId and preserves lastKnownEntities.orderId', async () => {
+      const paymentUuid = '33333333-3333-4333-8333-333333333338';
+      mockGenerateContent
+        .mockResolvedValueOnce({
+          text: JSON.stringify({
+            orderId: paymentUuid,
+            paymentId: paymentUuid,
+            intent: 'duplicate_charge',
+            confidence: 0.95,
+          }),
+        })
+        .mockResolvedValueOnce({
+          text: JSON.stringify({
+            response: 'No duplicate charges were found for this payment.',
+          }),
+        });
+
+      mockGated
+        .mockResolvedValueOnce(makeCapturedPaymentResult())
+        .mockResolvedValueOnce(makeNoDuplicateResult());
+
+      const state = buildBaseState({
+        lastKnownEntities: {
+          orderId: FIXTURE_ORDER_ID,
+          paymentId: paymentUuid,
+        },
+        messages: [new HumanMessage(`Check if payment ${paymentUuid} was charged twice.`)],
+      });
+
+      const result = await paymentNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      expect(mockGated).toHaveBeenNthCalledWith(
+        1,
+        expect.anything(),
+        expect.objectContaining({ name: 'get_payment' }),
+        { orderId: FIXTURE_ORDER_ID, userId: undefined },
+        expect.anything()
+      );
+      expect(mockGated).toHaveBeenNthCalledWith(
+        2,
+        expect.anything(),
+        expect.objectContaining({ name: 'detect_duplicate_charge' }),
+        { paymentId: FIXTURE_PAYMENT_ID },
+        expect.anything()
+      );
+    });
+
+    it('45d: UNVERIFIED payment inquiry prompts identity verification without premature lookup promise', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          orderId: FIXTURE_ORDER_ID,
+          paymentId: null,
+          intent: 'payment_status',
+          confidence: 0.95,
+        }),
+      });
+
+      mockGated.mockResolvedValueOnce({
+        gate: {
+          outcome: 'BLOCKED' as const,
+          reason: 'VERIFICATION_REQUIRED' as const,
+          tool: 'get_payment',
+          specialist: 'payment' as const,
+          required: 'FULL' as const,
+          current: 'UNVERIFIED' as const,
+        },
+        success: false as const,
+        error: { code: 'VERIFICATION_REQUIRED', message: 'Verification required' },
+      });
+
+      const state = buildBaseState({
+        identity: { status: 'UNVERIFIED', verificationMethod: null, verifiedAt: null },
+        messages: [new HumanMessage(`Show me the payment details for order ${FIXTURE_ORDER_ID}.`)],
+      });
+
+      const result = await paymentNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      const update = result as { workflowStatus?: string; messages?: HumanMessage[] };
+      expect(update.workflowStatus).toBe('WAITING_FOR_USER_INPUT');
+      const msg = String(update.messages?.[0]?.content ?? '');
+      expect(msg.toLowerCase()).toContain('verify your identity');
+      expect(msg.toLowerCase()).not.toContain('let me look up');
+    });
+
+    it('46b/46c: policy-only layaway query with empty/abstained retrieval abstains without asking for orderId', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          orderId: null,
+          paymentId: null,
+          intent: 'general_inquiry',
+          confidence: 0.9,
+        }),
+      });
+
+      mockRetrieveKnowledge.mockResolvedValueOnce({
+        success: true,
+        data: [],
+      });
+
+      const state = buildBaseState({
+        messages: [new HumanMessage('Do you offer a layaway payment plan for orders over $200?')],
+      });
+
+      const result = await paymentNode(state);
+      expect(result).not.toBeInstanceOf(Command);
+      const update = result as { workflowStatus?: string; messages?: HumanMessage[] };
+      expect(update.workflowStatus).toBe('WAITING_FOR_USER_INPUT');
+      const msg = String(update.messages?.[0]?.content ?? '');
+      expect(msg).toContain("don't have information about that payment policy");
+      expect(msg.toLowerCase()).not.toContain('provide your order id');
+      expect(mockGated).not.toHaveBeenCalled();
+    });
+  });
 });

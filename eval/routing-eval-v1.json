@@ -358,12 +358,12 @@
     {
       "id": "routing-036",
       "query": "I need to change the email address on my account",
-      "expectedSpecialist": "account_access",
-      "expectedIntent": "VERIFY_ACCOUNT",
+      "expectedSpecialist": "general_assistant",
+      "expectedIntent": "UNSUPPORTED_REQUEST",
       "difficulty": "hard",
       "category": "edge",
       "preconditions": {},
-      "notes": "Edge locked-rule boundary: per DECISIONS.md, update_profile never touches email; email/security changes belong to account_access. Prediction: may route to profile — verifying at Gate 2a. | Note: VERIFY_ACCOUNT is the closest available intent; a taxonomy review is recommended if this fails at Gate 2a."
+      "notes": "42f decision: email change is out-of-scope (update_profile locked to name+address). Expected routing = general_assistant / UNSUPPORTED_REQUEST."
     },
     {
       "id": "routing-037",
@@ -412,6 +412,18 @@
         }
       },
       "notes": "Negative/guard case: bare 6-digit OTP must short-circuit to account_access via narrow 6-digit numeric OTP regex guard (DECISIONS.md Phase 25). **Requires seeded verification state — see preconditions. Guard is NOT active in default empty state.**"
+    },
+    {
+      "id": "routing-040",
+      "query": "Show me the payment details for order 99999999-1111-4111-8111-000000000005.",
+      "expectedSpecialist": "payment",
+      "expectedIntent": "PAYMENT_INQUIRY",
+      "difficulty": "keyword",
+      "category": "standard",
+      "preconditions": {
+        "identity": { "status": "UNVERIFIED", "verificationMethod": null, "verifiedAt": null }
+      },
+      "notes": "Regression for e2e-010 — verify classifier routes to payment (not general_assistant) even with UNVERIFIED identity. This will flag if the 42.2 fix masked a routing bug."
     }
   ]
 }

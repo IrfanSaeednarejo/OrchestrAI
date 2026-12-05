@@ -267,7 +267,7 @@ describe('Phase 23 Step 7: Stabilization HTTP Integration Tests', () => {
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'returns',
-          intent: 'CREATE_RETURN',
+          intent: 'RETURN_REQUEST',
           confidence: 0.98,
           reasoning: 'Customer wants to return order.',
         }),
@@ -296,7 +296,7 @@ describe('Phase 23 Step 7: Stabilization HTTP Integration Tests', () => {
       .mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'account_access',
-          intent: 'ACCOUNT_SECURITY',
+          intent: 'VERIFY_ACCOUNT',
           confidence: 0.96,
           reasoning: 'Customer requests verification code.',
         }),

@@ -211,9 +211,15 @@ function extractRoutingOutcome(result: ConversationStateUpdate | Command): {
   };
 }
 
-function is429Message(text: string): boolean {
+function isRetryableMessage(text: string): boolean {
   const lower = text.toLowerCase();
-  return lower.includes('429') || lower.includes('resource_exhausted');
+  return (
+    lower.includes('429') ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('503') ||
+    lower.includes('unavailable') ||
+    lower.includes('no capacity available')
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -231,7 +237,7 @@ async function main(): Promise<void> {
 
   const results: CaseResult[] = [];
   let errorCount = 0;
-  let saw429Error = false;
+  let sawRetryableError = false;
   let lastCallFinishedAt = 0;
 
   for (let i = 0; i < cases.length; i++) {
@@ -254,16 +260,16 @@ async function main(): Promise<void> {
 
         if (extracted.reason?.startsWith('Classifier fallback:')) {
           lastError = extracted.reason;
-          if (is429Message(extracted.reason) && attempt < LLM_MAX_RETRIES) {
+          if (isRetryableMessage(extracted.reason) && attempt < LLM_MAX_RETRIES) {
             const backoffMs = LLM_RETRY_BACKOFF_MS[attempt] ?? 45000;
             console.warn(
-              `[rate-limit] 429 on ${evalCase.id} (attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1}); backing off ${backoffMs}ms`
+              `[retryable] 429/503 on ${evalCase.id} (attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1}); backing off ${backoffMs}ms`
             );
             await sleep(backoffMs);
             continue;
           }
-          if (is429Message(extracted.reason)) {
-            saw429Error = true;
+          if (isRetryableMessage(extracted.reason)) {
+            sawRetryableError = true;
           }
           outcome = null;
           break;
@@ -276,16 +282,16 @@ async function main(): Promise<void> {
         lastCallFinishedAt = Date.now();
         const msg = err instanceof Error ? err.message : String(err);
         lastError = msg;
-        if (is429Message(msg) && attempt < LLM_MAX_RETRIES) {
+        if (isRetryableMessage(msg) && attempt < LLM_MAX_RETRIES) {
           const backoffMs = LLM_RETRY_BACKOFF_MS[attempt] ?? 45000;
           console.warn(
-            `[rate-limit] 429 exception on ${evalCase.id} (attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1}); backing off ${backoffMs}ms`
+            `[retryable] 429/503 exception on ${evalCase.id} (attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1}); backing off ${backoffMs}ms`
           );
           await sleep(backoffMs);
           continue;
         }
-        if (is429Message(msg)) {
-          saw429Error = true;
+        if (isRetryableMessage(msg)) {
+          sawRetryableError = true;
         }
         outcome = null;
         break;
@@ -342,7 +348,7 @@ async function main(): Promise<void> {
   fs.mkdirSync(RESULTS_DIR, { recursive: true });
 
   if (errorCount > 0) {
-    const suffix = saw429Error ? '-CONTAMINATED-429' : '-ERROR';
+    const suffix = sawRetryableError ? '-CONTAMINATED-RETRYABLE' : '-ERROR';
     const outPath = path.resolve(RESULTS_DIR, `routing-eval-v1-${utcDate}${suffix}.json`);
     const report = {
       metadata: {

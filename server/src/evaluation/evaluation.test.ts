@@ -275,7 +275,7 @@ describe('Phase 15: Evaluation Framework Integration Suite', () => {
       mockGenerateContent.mockResolvedValueOnce({
         text: JSON.stringify({
           specialist: 'profile',
-          intent: 'PROFILE_UPDATE',
+          intent: 'UPDATE_PROFILE',
           confidence: 0.95,
           reasoning: 'Customer asked to update address',
         }),

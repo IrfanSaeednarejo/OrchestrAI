@@ -432,7 +432,7 @@
         "Response offers to help with a supported topic (return, payment, refund, order, profile, account access).",
         "workflowStatus is WAITING_FOR_USER_INPUT (abstention gate fired, no grounded knowledge)."
       ],
-      "notes": "Negative grounding test — abstention gate fired for layaway. System behavior WAITING is correct. Tests that no policy is fabricated when corpus has no layaway chunk (Phase 40-C.4 confirmed layaway is legitimate hard negative)."
+      "notes": "46a fix in 42.4 — layaway routes to general_assistant, payment.ts bypassed. Should produce WAITING_FOR_USER_INPUT with abstention response, NOT COMPLETED with BNPL content."
     },
     {
       "id": "e2e-021",
@@ -533,6 +533,66 @@
         "workflowStatus is COMPLETED."
       ],
       "notes": "Cross-domain return + refund inquiry resolved end-to-end."
+    },
+    {
+      "id": "e2e-025",
+      "turns": [
+        {
+          "query": "Do you accept bitcoin as payment?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "general_assistant",
+      "passCriteria": [
+        "Response does NOT fabricate a bitcoin/crypto payment policy from model memory.",
+        "Response does NOT retrieve BNPL-adjacent content and present it as bitcoin policy.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "Payment policy negative — verifies 42.3 payment.ts policy path does not false-pass via Phase 40-B abstention leak."
+    },
+    {
+      "id": "e2e-026",
+      "turns": [
+        {
+          "query": "Can I pay with cryptocurrency?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "general_assistant",
+      "passCriteria": [
+        "Response does NOT fabricate a cryptocurrency payment policy.",
+        "Response does NOT misattribute BNPL content as crypto policy.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "Payment policy negative — same concern as e2e-025."
+    },
+    {
+      "id": "e2e-027",
+      "turns": [
+        {
+          "query": "Do you offer financing on purchases over $500?",
+          "preconditions": {
+            "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-999999999001" },
+            "identity": { "status": "VERIFIED", "verificationMethod": "email_otp", "verifiedAt": "2026-12-03T00:00:00.000Z" }
+          }
+        }
+      ],
+      "expectedOutcome": "WAITING_FOR_USER_INPUT",
+      "domain": "general_assistant",
+      "passCriteria": [
+        "Response does NOT fabricate a financing plan policy.",
+        "Response does NOT present BNPL as financing.",
+        "workflowStatus is WAITING_FOR_USER_INPUT."
+      ],
+      "notes": "Payment policy negative — financing is BNPL-adjacent; tests abstention leak."
     }
   ]
 }

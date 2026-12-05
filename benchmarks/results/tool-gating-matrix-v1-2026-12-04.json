@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "runAt": "2026-12-04T15:37:25.196Z",
+    "datasetVersion": "v1.0.0",
+    "totalCells": 364,
+    "errorCount": 0
+  },
+  "summary": {
+    "accuracy": 1,
+    "passedCount": 364,
+    "failedCount": 0,
+    "byOutcome": {
+      "ALLOWED": {
+        "total": 37,
+        "passed": 37
+      },
+      "BLOCKED": {
+        "total": 39,
+        "passed": 39
+      },
+      "DENIED": {
+        "total": 288,
+        "passed": 288
+      }
+    }
+  },
+  "failures": []
+}

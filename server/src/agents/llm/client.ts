@@ -65,6 +65,9 @@ function isRetryableLLMError(err: unknown): boolean {
     msg.includes('etimedout') ||
     msg.includes('429') ||
     msg.includes('resource_exhausted') ||
+    msg.includes('503') ||
+    msg.includes('unavailable') ||
+    msg.includes('no capacity available') ||
     msg.includes('fetch failed') ||
     msg.includes('econnreset') ||
     msg.includes('econnrefused') ||

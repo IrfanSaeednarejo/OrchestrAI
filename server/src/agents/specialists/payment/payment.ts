@@ -25,6 +25,7 @@ import { loadPrompt } from '../../prompts/template-loader.js';
 import { gatedExecuteTool } from '../../../tools/gated-execution.js';
 import { createBlockedResponse } from '../../../state/blocked-workflow.js';
 import { retrieveKnowledge } from '../../../knowledge/retrieval.js';
+import { searchKnowledgeForSpecialist } from '../../../knowledge/scoped-retrieval.js';
 import { recordAgentExecution, completeAgentExecutionSafely } from '../../../routing/events.js';
 import { getTurnContext } from '../../../shared/turn-context.js';
 import {
@@ -101,10 +102,20 @@ export async function extractPaymentIntent(userText: string): Promise<PaymentExt
     return { orderId: null, paymentId: null, intent: 'general_inquiry', confidence: 0 };
   }
 
-  const uuidMatch = userText.match(
-    /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i
+  const orderMatch = userText.match(
+    /\border\s*(?:id|#|:)?\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i
   );
-  const directOrderId = uuidMatch ? uuidMatch[0].toLowerCase() : null;
+  const paymentMatch = userText.match(
+    /\bpayment\s*(?:id|#|:)?\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i
+  );
+  const regexOrderId = orderMatch?.[1] ? orderMatch[1].toLowerCase() : null;
+  const regexPaymentId = paymentMatch?.[1] ? paymentMatch[1].toLowerCase() : null;
+
+  const allUuids = (
+    userText.match(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi) ?? []
+  ).map((u) => u.toLowerCase());
+  const directOrderId =
+    regexOrderId ?? allUuids.find((u) => u !== regexPaymentId) ?? null;
 
   const prompt = `Extract the order ID (a UUID), payment ID (a UUID, if mentioned), and customer intent from the following customer message.
 Recognized intents:
@@ -128,20 +139,59 @@ Respond with JSON:
   });
 
   if (result.success) {
+    const paymentId = regexPaymentId ?? result.data.paymentId ?? null;
+    const llmOrderId =
+      result.data.orderId && result.data.orderId.toLowerCase() !== paymentId?.toLowerCase()
+        ? result.data.orderId.toLowerCase()
+        : null;
     return {
       ...result.data,
-      orderId: result.data.orderId || directOrderId,
+      orderId: regexOrderId ?? llmOrderId ?? directOrderId,
+      paymentId,
     };
   }
 
   return {
     orderId: directOrderId,
-    paymentId: null,
+    paymentId: regexPaymentId,
     intent: 'general_inquiry',
-    confidence: directOrderId ? 0.8 : 0,
+    confidence: directOrderId || regexPaymentId ? 0.8 : 0,
   };
 }
 
+export function isPaymentPolicyQuery(userText: string, extraction: PaymentExtraction): boolean {
+  if (extraction.orderId || extraction.paymentId) return false;
+  if (extraction.intent === 'duplicate_charge') return false;
+  return /\b(do\s+you\s+(?:offer|accept|support|have|allow)|policy|layaway|installment|payment\s+(?:plan|method|option)s?|klarna|paypal|apple\s+pay|gift\s+card|financing)\b/i.test(
+    userText
+  );
+}
+
+export async function generatePaymentPolicyResponse(params: {
+  knowledgeContext: string;
+  userText: string;
+}): Promise<string> {
+  const { knowledgeContext, userText } = params;
+  const basePrompt = loadPrompt(PAYMENT_TEMPLATE, {});
+  const contextPrompt =
+    `${basePrompt}\n\n` +
+    `## Relevant Payment Policy Knowledge\n${knowledgeContext}\n\n` +
+    `## Customer Message\n"${userText}"\n\n` +
+    `Answer the customer's question based STRICTLY on the Relevant Payment Policy Knowledge above. ` +
+    `Do not invent policies, timelines, or payment options not explicitly stated above.`;
+
+  const ResponseSchema = z.object({ response: z.string().min(1) });
+  const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
+    temperature: 0.2,
+    node: 'payment_policy_response',
+  });
+
+  if (llmResult.success) {
+    return llmResult.data.response;
+  }
+
+  return knowledgeContext;
+}
 export function isDuplicateChargeInquiry(userText: string, intent?: string | null): boolean {
   if (intent === 'duplicate_charge' || intent === 'DUPLICATE_CHARGE') {
     return true;
@@ -372,15 +422,53 @@ export async function paymentNode(
     };
   }
 
+  let extractionForPolicy: PaymentExtraction | null = null;
   if (!orderId) {
     const extraction = await extractPaymentIntent(userText);
-    orderId = extraction.orderId;
+    extractionForPolicy = extraction;
+    orderId = extraction.orderId || (state.lastKnownEntities?.orderId ?? null);
     if (extraction.intent !== 'general_inquiry') {
       intent = extraction.intent;
     }
   }
 
   if (!orderId) {
+    if (extractionForPolicy && isPaymentPolicyQuery(userText, extractionForPolicy)) {
+      const scopedResult = await searchKnowledgeForSpecialist('payment', {
+        query: userText,
+        topK: 3,
+      });
+
+      if (
+        !scopedResult.success ||
+        scopedResult.abstained ||
+        scopedResult.data.length === 0
+      ) {
+        return {
+          workflowStatus: 'WAITING_FOR_USER_INPUT',
+          activeWorkflow: null,
+          messages: [
+            new AIMessage(
+              "I don't have information about that payment policy or option in our store documentation. " +
+                'I can help you with order tracking, returns, refunds, payment status for an order, profile updates, or account security—how can I assist you today?'
+            ),
+          ],
+        };
+      }
+
+      const policyContext = scopedResult.data.map((h) => h.content).join('\n\n');
+      const policyReply = await generatePaymentPolicyResponse({
+        knowledgeContext: policyContext,
+        userText,
+      });
+
+      return {
+        workflowStatus: 'COMPLETED',
+        activeWorkflow: null,
+        messages: [new AIMessage(policyReply)],
+      };
+    }
+
     return {
       workflowStatus: 'WAITING_FOR_USER_INPUT',
       messages: [

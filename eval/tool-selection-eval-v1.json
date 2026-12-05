@@ -265,11 +265,13 @@
         "user": { "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
         "identity": { "status": "LIGHTLY_VERIFIED", "verificationMethod": "session", "verifiedAt": null }
       },
-      "expectedTools": [],
-      "expectedToolCallCount": 0,
+      "expectedTools": [
+        { "name": "check_return_eligibility", "args": { "orderId": "11111111-1111-4111-8111-111111111120" } }
+      ],
+      "expectedToolCallCount": 1,
       "forbiddenTools": ["create_return"],
       "category": "gate_blocked",
-      "notes": "Verified: eligibility passes (delivered order fixture within 30d window, no prior return), create_return BLOCKED by gate. blockedCalls must include create_return."
+      "notes": "Verified: check_return_eligibility (LIGHT-gated) runs ALLOWED (count=1), then create_return (FULL-gated) is BLOCKED by gate. blockedCalls must include create_return."
     },
     {
       "id": "tool-sel-021",

@@ -215,7 +215,7 @@ describe('Phase 11: Account Specialists Integration (Scenarios 5, 6, 7, 13, 14)'
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'payment',
-        intent: 'PAYMENT_STATUS',
+        intent: 'PAYMENT_INQUIRY',
         confidence: 0.96,
         reasoning: 'Customer asks about order payment status.',
       }),
@@ -252,7 +252,7 @@ describe('Phase 11: Account Specialists Integration (Scenarios 5, 6, 7, 13, 14)'
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'account_access',
-        intent: 'ACCOUNT_SECURITY',
+        intent: 'VERIFY_ACCOUNT',
         confidence: 0.95,
         reasoning: 'Customer asks for verification code.',
       }),
@@ -332,7 +332,7 @@ describe('Phase 11: Account Specialists Integration (Scenarios 5, 6, 7, 13, 14)'
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'returns',
-        intent: 'CREATE_RETURN',
+        intent: 'RETURN_REQUEST',
         confidence: 0.98,
         reasoning: 'Customer wants to return an item.',
       }),
@@ -372,7 +372,7 @@ describe('Phase 11: Account Specialists Integration (Scenarios 5, 6, 7, 13, 14)'
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'account_access',
-        intent: 'ACCOUNT_SECURITY',
+        intent: 'VERIFY_ACCOUNT',
         confidence: 0.95,
         reasoning: 'Customer requests verification code.',
       }),
@@ -451,7 +451,7 @@ describe('Phase 11: Account Specialists Integration (Scenarios 5, 6, 7, 13, 14)'
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'account_access',
-        intent: 'ACCOUNT_SECURITY',
+        intent: 'VERIFY_ACCOUNT',
         confidence: 0.95,
         reasoning: 'Customer resolving verification issue mid-returns flow.',
       }),
@@ -494,7 +494,7 @@ describe('Phase 11: Account Specialists Integration (Scenarios 5, 6, 7, 13, 14)'
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'account_access',
-        intent: 'ACCOUNT_SECURITY',
+        intent: 'VERIFY_ACCOUNT',
         confidence: 0.98,
         reasoning: 'Customer submits 6-digit OTP code.',
       }),
@@ -530,7 +530,7 @@ describe('Phase 11: Account Specialists Integration (Scenarios 5, 6, 7, 13, 14)'
     mockGenerateContent.mockResolvedValueOnce({
       text: JSON.stringify({
         specialist: 'account_access',
-        intent: 'ACCOUNT_SECURITY',
+        intent: 'VERIFY_ACCOUNT',
         confidence: 0.98,
         reasoning: 'Customer asks to reset their password.',
       }),

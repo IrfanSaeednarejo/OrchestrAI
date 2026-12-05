@@ -16,8 +16,13 @@ vi.mock('@google/genai', () => {
   };
 });
 
-import { classifyMessage } from './classifier.js';
-import { isGreetingMessage } from './taxonomy.js';
+import { z } from 'zod';
+import {
+  classifyMessage,
+  buildClassificationPrompt,
+  ClassificationResultSchema,
+} from './classifier.js';
+import { ALL_INTENTS, isGreetingMessage } from './taxonomy.js';
 
 describe('isGreetingMessage', () => {
   it('identifies standalone greetings', () => {
@@ -41,6 +46,7 @@ describe('isGreetingMessage', () => {
     expect(isGreetingMessage('Hi I forgot my password')).toBe(false);
     expect(isGreetingMessage('hello change my name to Irfan Raja Billo')).toBe(false);
     expect(isGreetingMessage('hi update my shipping address')).toBe(false);
+    expect(isGreetingMessage('Hey, can you check why my promo payment failed?')).toBe(false);
   });
 });
 
@@ -137,6 +143,56 @@ describe('classifyMessage', () => {
     if (!result.success) {
       expect(result.error.kind).toBe('INVALID_JSON');
     }
+  });
+
+  it('42g: rejects free-form intent strings outside ALL_INTENTS via z.enum(ALL_INTENTS)', async () => {
+    const intentEnum = z.enum(ALL_INTENTS);
+    expect(intentEnum.safeParse('ORDER_STATUS').success).toBe(true);
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        specialist: 'order_tracking',
+        intent: 'TRACK_ORDER',
+        confidence: 0.9,
+        reasoning: 'Free-form intent drift test.',
+      }),
+    });
+
+    const result = await classifyMessage('Track my order');
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.kind).toBe('SCHEMA_VALIDATION');
+    }
+    expect(
+      ClassificationResultSchema.safeParse({
+        specialist: 'order_tracking',
+        intent: 'ORDER_STATUS',
+        confidence: 0.95,
+        reasoning: 'Valid enum intent.',
+      }).success
+    ).toBe(true);
+  });
+
+  it('42h: classifier prompt intent labels match ALL_INTENTS with zero divergence', () => {
+    const prompt = buildClassificationPrompt('hello');
+    const blockMatch = prompt.match(
+      /Available intents by specialist[\s\S]*?:\n([\s\S]*?)\n\nContextual & Boundary Guidance:/
+    );
+    expect(blockMatch?.[1]).toBeTruthy();
+
+    const promptIntents = new Set<string>();
+    for (const line of (blockMatch?.[1] ?? '').split('\n')) {
+      const colonIdx = line.indexOf(':');
+      if (colonIdx === -1) continue;
+      const rhs = line.slice(colonIdx + 1);
+      for (const token of rhs.split(',')) {
+        const trimmed = token.trim();
+        if (trimmed) promptIntents.add(trimmed);
+      }
+    }
+
+    const taxonomyIntents = new Set<string>(ALL_INTENTS);
+    expect(promptIntents).toEqual(taxonomyIntents);
   });
 });
 
