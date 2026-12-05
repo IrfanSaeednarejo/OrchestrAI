@@ -281,6 +281,6 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **47a [PARKED] — Fallback target investigation:** Fix A resolved the practical need. Reopen only if 43.2 (24h measurement) shows post-retry classifier unavailability rate >1%.
     - **47b [PARKED] — Circuit breaker design:** Same threshold as 47a. No circuit breaker in place at 100% verification — proven unnecessary at tested scale.
     - **47c [OPEN 43.2] — 24h failure rate measurement:** Active scope. Measure actual classifier failure rate on production traffic post-Fix-A. Decision rule: >1% post-retry failure → reopen 47a/47b; ≤1% → stay parked.
-    - **47d [OPEN 43.1] — 41.5 acceptance bar refinement:** Active scope. Separate contamination from real failure in acceptance criteria.
+    - **47d [RESOLVED-43.1 2026-12-05] — 41.5 acceptance bar refinement:** Updated `eval/e2e-rubric-v1.md` §4 to distinguish real failures (post-retry behavioral/routing/disqualifier defects) from transient API/quota contamination (`429`/`503` pre-retry-exhaustion, `-CONTAMINATED-*` artifacts).
 
     **Gate:** Owner approval required to reopen 47a or 47b.
