@@ -113,6 +113,7 @@ jobs:
         env:
           DATABASE_URL: postgresql://orchestrai:orchestrai-test-password@localhost:5432/orchestrai_test
           DATABASE_URL_UNPOOLED: postgresql://orchestrai:orchestrai-test-password@localhost:5432/orchestrai_test
+          DATABASE_URL_RETRIEVAL: postgresql://orchestrai:orchestrai-test-password@localhost:5432/orchestrai_test?options=-c%20hnsw.ef_search%3D100%20-c%20hnsw.iterative_scan%3Drelaxed_order%20-c%20hnsw.max_scan_tuples%3D40000
           TEST_DATABASE_URL: postgresql://orchestrai:orchestrai-test-password@localhost:5432/orchestrai_test
           TEST_DATABASE_URL_UNPOOLED: postgresql://orchestrai:orchestrai-test-password@localhost:5432/orchestrai_test
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || 'mock-ci-key' }}
