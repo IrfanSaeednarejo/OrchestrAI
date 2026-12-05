@@ -169,6 +169,7 @@ export async function generateOrderResponse(params: {
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
     temperature: 0.2,
+    maxOutputTokens: 500,
     node: 'order_tracking_response',
   });
 

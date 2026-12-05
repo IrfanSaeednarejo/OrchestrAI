@@ -183,6 +183,7 @@ export async function generatePaymentPolicyResponse(params: {
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
     temperature: 0.2,
+    maxOutputTokens: 500,
     node: 'payment_policy_response',
   });
 
@@ -257,6 +258,7 @@ export async function generatePaymentResponse(params: {
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
     temperature: 0.2,
+    maxOutputTokens: 500,
     node: 'payment_response',
   });
 

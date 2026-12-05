@@ -307,3 +307,24 @@ Approved items move to DECISIONS.md. Items marked [CONFLICT] are inconsistencies
     - **47d [RESOLVED-43.1 2026-12-05] — 41.5 acceptance bar refinement:** Updated `eval/e2e-rubric-v1.md` §4 to distinguish real failures (post-retry behavioral/routing/disqualifier defects) from transient API/quota contamination (`429`/`503` pre-retry-exhaustion, `-CONTAMINATED-*` artifacts).
 
     **Gate:** Owner approval required to reopen 47a or 47b.
+
+
+48. [OPEN 2026-12-05, post-Phase-43 diagnostic] **TEST_DATABASE_URL Corpus Divergence & Corruption**:
+
+    Discovered during post-Phase-43 groundedness verification. `retrievalPool` (`DATABASE_URL_RETRIEVAL` — production unpooled endpoint) and `TEST_DATABASE_URL` (test branch) are on divergent corpus states:
+
+    - **retrievalPool:** 50 `orders/returns` chunks at v2.0.1, complete and correct
+    - **TEST_DATABASE_URL:** 5 `orders/returns` chunks at v2.0.0, containing corrupted chunk [03] `Return Shipping Costs` — text reads "50 for each subsequent item in the shipment." instead of "The standardized cost for return shipping is established at $6.95 for the first item, plus an additional $2.50 for each subsequent item in the shipment." This is Phase 37 Bug 3 (decimal-split chunker) corruption that was fixed in Phase 37c.2 for retrievalPool but never re-ingested into TEST_DATABASE_URL.
+
+    **Impact:**
+    - Zero customer impact: production queries hit `retrievalPool` which has clean v2.0.1 data.
+    - Measurement gap: e2e/tool-selection evals write operational data to TEST_DB but read retrieval from `retrievalPool` via `retrieveKnowledge()` — the split-brain means tests validate production retrieval against production corpus, but any future ingestion change would silently break tests.
+    - The runner's `DATABASE_URL = TEST_DATABASE_URL` safety guard does not cover `DATABASE_URL_RETRIEVAL`.
+
+    **Sub-items:**
+    - **48a** — Re-ingest the current 42-doc corpus into TEST_DATABASE_URL via `npm run knowledge:ingest` (per DEPLOYMENT.md ingestion process) to restore parity with production. Verify TEST_DB post-ingest has 50+ orders/returns chunks at v2.0.1 with correct text.
+    - **48b** — Add a runner precondition check: if `DATABASE_URL_RETRIEVAL` does not point at `TEST_DATABASE_URL` (or a test-scoped retrieval endpoint), warn loudly at script startup. This surfaces the split-brain to future operators.
+    - **48c** — Consider whether `retrievalPool` should be configurable per environment: for tests, use a test-scoped retrieval pool; for production, use the production unpooled endpoint. Current design assumes they're always the same.
+    - **48d** — Add a corpus-integrity CI check: for each active knowledge chunk in production, assert that a corresponding chunk exists in TEST_DB with matching content (or document allowed divergence).
+
+    **Gate:** Owner approval required before re-ingesting TEST_DB or changing retrieval pool wiring.

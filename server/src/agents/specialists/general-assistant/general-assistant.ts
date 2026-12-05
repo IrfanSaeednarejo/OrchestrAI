@@ -132,6 +132,7 @@ export async function generalAssistantNode(
     const prompt = buildGeneralAssistantPrompt(userText);
     const result = await generateStructuredOutput(GeneralResponseSchema, prompt, {
       temperature: 0.2,
+      maxOutputTokens: 500,
       node: specialist,
       conversationId,
     });

@@ -240,6 +240,7 @@ export async function generateRefundResponse(params: {
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
     temperature: 0.2,
+    maxOutputTokens: 500,
     node: 'refund_response',
   });
 

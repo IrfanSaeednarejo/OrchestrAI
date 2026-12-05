@@ -168,6 +168,7 @@ export async function generateDeclineResponse(params: {
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
     temperature: 0.2,
+    maxOutputTokens: 500,
     node: 'returns_decline_response',
   });
 
@@ -199,6 +200,7 @@ export async function generateReturnSuccessResponse(params: {
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
     temperature: 0.2,
+    maxOutputTokens: 500,
     node: 'returns_success_response',
   });
 
