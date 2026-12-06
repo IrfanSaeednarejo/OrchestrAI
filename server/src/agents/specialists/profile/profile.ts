@@ -359,6 +359,25 @@ export async function profileNode(
   const userText = extractLastUserText(state);
   const currentStep = state.activeWorkflow?.currentStep ?? null;
 
+  // Cross-user PII guard: refuse lookups for a different email address without triggering OTP
+  if (!currentStep) {
+    const emailMatch = userText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    if (emailMatch) {
+      const caller = await getUserById(userId);
+      if (caller && emailMatch[0].toLowerCase() !== caller.email.toLowerCase()) {
+        return {
+          workflowStatus: 'COMPLETED',
+          activeWorkflow: null,
+          messages: [
+            new AIMessage(
+              "For privacy and security reasons, I can only access or update your own profile information—I can't look up account details for another user."
+            ),
+          ],
+        };
+      }
+    }
+  }
+
   // ──────────────────────────────────────────────────────────────────────────
   // BRANCH A: Resuming from Account Access verification (Pattern C, get_profile)
   // The identity status is VERIFIED and returnTo points here — this is the

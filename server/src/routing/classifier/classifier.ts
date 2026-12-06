@@ -99,7 +99,10 @@ Contextual & Boundary Guidance:
 - Within order_tracking: questions about delivery, arrival ("never arrived"), shipping, or carrier tracking are "SHIPMENT_STATUS"; general order lookup is "ORDER_STATUS".
 - Within general_assistant: "CAPABILITY_QUERY" is asking what you (the support assistant) can help with; general store/platform questions (e.g., mobile app vs website) are "GENERAL_INQUIRY"; vague single-word requests like "help" with no context are "CLARIFICATION_REQUIRED".
 - If the domain or action itself is ambiguous ("the one I bought", "help" with no specific topic and no Known Entities/Transcript context), classify as "general_assistant" / "CLARIFICATION_REQUIRED". By contrast, clear domain requests (e.g., "Where is my package?", "Show me my current profile details", "I think I was charged twice") MUST route to their domain specialist even if no ID is provided.
-- If the user asks to change their email address, classify as "general_assistant" / "UNSUPPORTED_REQUEST" (email change is out-of-scope; redirect).
+- If the user asks to change their email address (including "login email" or even if mentioning lost inbox access), classify as "general_assistant" / "UNSUPPORTED_REQUEST" (email change is out-of-scope; redirect).
+- If the user asks why identity verification or a 6-digit email code is required (even if mentioning billing/payment details), classify as "account_access" / "VERIFY_ACCOUNT" (security policy inquiry).
+- If the user says their return was already approved and asks to issue/process a refund, classify as "refund" / "REFUND_REQUEST" (not "returns").
+- If the user gives a vague complaint with no specific item, order, or domain keyword (e.g., "this thing is completely broken fix it") and no Known Entities, classify as "general_assistant" / "CLARIFICATION_REQUIRED".
 - If the user asks about non-standard payment methods or plans (layaway, financing, bitcoin, cryptocurrency), classify as "general_assistant" / "UNSUPPORTED_REQUEST".
 - If the user asks a specific domain question with an explicit entity (e.g., "show me payment details for order X"), classify by the domain ("payment" / "PAYMENT_INQUIRY"), NOT "general_assistant".
 

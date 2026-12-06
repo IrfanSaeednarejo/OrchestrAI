@@ -16,6 +16,7 @@ import { buildParentGraph } from '../../graphs/parent/parent-graph.js';
 import { createTraceConfig } from '../../observability/tracer.js';
 import type { ConversationState, IdentityState } from '../../state/conversation-state.js';
 import { resolveSessionIdentity } from '../../state/session-identity.js';
+import { verificationService } from '../../services/verification.service.js';
 import { pgPool } from '../../persistence/db/client.js';
 import { NotFoundError, UnauthorizedError, ConflictError } from '../errors/app-error.js';
 import { assertConversationOwnership } from '../utils/auth-helpers.js';
@@ -200,7 +201,16 @@ export async function sendMessageHandler(
       currentIdentity = null;
     }
 
-    const resolvedIdentity = resolveSessionIdentity(req.authMethod, currentIdentity);
+    const userVerifiedAt =
+      req.authMethod === 'bearer' && currentIdentity?.status !== 'VERIFIED'
+        ? await verificationService.getUserVerifiedAt(callerId)
+        : null;
+    const resolvedIdentity = resolveSessionIdentity(
+      req.authMethod,
+      currentIdentity,
+      new Date(),
+      userVerifiedAt,
+    );
 
     const isSSE = req.headers.accept?.includes('text/event-stream');
 

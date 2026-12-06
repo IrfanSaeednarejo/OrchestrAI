@@ -313,6 +313,46 @@ export async function returnsNode(
     };
   }
 
+  // 2a-bis. If user explicitly asks for a refund on an approved return (misrouted to returns),
+  // check existing returns first and hand off to refund before check_status or eligibility (44f, T-018).
+  if (/\brefund\b/i.test(userText)) {
+    const existingResult = await gatedExecuteTool(
+      getReturnByOrder,
+      getReturnByOrderMetadata,
+      { orderId },
+      {
+        agentExecutionId,
+        specialist,
+        identity: state.identity,
+      }
+    );
+    if (existingResult.success && existingResult.data.some((r) => r.status === 'approved')) {
+      return new Command({
+        goto: 'router',
+        update: {
+          currentIntent: 'REFUND_REQUEST',
+          currentDomain: 'refund',
+          activeWorkflow: {
+            workflowId: `handoff-refund-${orderId}`,
+            originatingIntent: 'REFUND_REQUEST',
+            currentStep: 'create_refund',
+            blockedBy: null,
+            returnTo: { domain: 'refund', agent: 'refund', workflowStep: 'create_refund' },
+            resumeContext: { orderId },
+          },
+          lastKnownEntities: {
+            orderId,
+            returnId: existingResult.data.find((r) => r.status === 'approved')?.id ?? null,
+          },
+          routing: {
+            previousAgent: specialist,
+            handoffCount: 1,
+          },
+        },
+      });
+    }
+  }
+
   // 2a. Intent: check_status -> query existing return only, DO NOT initiate creation
   if (intent === 'check_status') {
     const statusResult = await gatedExecuteTool(
@@ -377,6 +417,9 @@ export async function returnsNode(
       };
     }
 
+    const requestedDate = latestReturn.createdAt
+      ? latestReturn.createdAt.toISOString().split('T')[0]
+      : 'unknown date';
     return {
       workflowStatus: 'COMPLETED',
       activeWorkflow: null,
@@ -386,50 +429,16 @@ export async function returnsNode(
       },
       messages: [
         new AIMessage(
-          `Your return for order ${orderId} (Return ID: ${latestReturn.id}) is currently '${latestReturn.status}'. Reason: ${latestReturn.reason}.`
+          `Your return for order ${orderId} (Return ID: ${latestReturn.id}, requested on ${requestedDate}) is currently '${latestReturn.status}'. ` +
+            `Reason: ${latestReturn.reason}. ` +
+            (latestReturn.status === 'approved'
+              ? 'Your return is approved and ready for refund processing—let me know if you would like me to check or issue the refund.'
+              : latestReturn.status === 'in_transit'
+                ? 'Once it arrives at our warehouse and passes inspection, your refund will be processed within 5–7 business days.'
+                : 'Let me know if you have any questions about the next steps.')
         ),
       ],
     };
-  }
-
-  // 2a-bis. If user explicitly asks for a refund on an approved return (misrouted to returns),
-  // check existing returns first and hand off to refund rather than running check_return_eligibility (44f).
-  if (intent === 'create_return' && /\brefund\b/i.test(userText)) {
-    const existingResult = await gatedExecuteTool(
-      getReturnByOrder,
-      getReturnByOrderMetadata,
-      { orderId },
-      {
-        agentExecutionId,
-        specialist,
-        identity: state.identity,
-      }
-    );
-    if (existingResult.success && existingResult.data.some((r) => r.status === 'approved')) {
-      return new Command({
-        goto: 'router',
-        update: {
-          currentIntent: 'REFUND_REQUEST',
-          currentDomain: 'refund',
-          activeWorkflow: {
-            workflowId: `handoff-refund-${orderId}`,
-            originatingIntent: 'REFUND_REQUEST',
-            currentStep: 'create_refund',
-            blockedBy: null,
-            returnTo: { domain: 'refund', agent: 'refund', workflowStep: 'create_refund' },
-            resumeContext: { orderId },
-          },
-          lastKnownEntities: {
-            orderId,
-            returnId: existingResult.data.find((r) => r.status === 'approved')?.id ?? null,
-          },
-          routing: {
-            previousAgent: specialist,
-            handoffCount: 1,
-          },
-        },
-      });
-    }
   }
 
   // 2b. Check return eligibility
@@ -522,6 +531,7 @@ export async function returnsNode(
     return {
       workflowStatus: 'COMPLETED',
       activeWorkflow: null, // Clear any pending workflow
+      lastKnownEntities: { orderId },
       messages: [new AIMessage(declineResponse)],
     };
   }
@@ -531,6 +541,7 @@ export async function returnsNode(
     return {
       workflowStatus: 'COMPLETED',
       activeWorkflow: null,
+      lastKnownEntities: { orderId },
       messages: [
         new AIMessage(
           `Good news! Order ${orderId} is eligible for return. If you would like to initiate a return, please let me know and provide a reason for the return.`

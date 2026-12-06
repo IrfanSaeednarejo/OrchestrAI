@@ -241,7 +241,24 @@ export async function initiatePasswordReset(
       };
     }
 
-    // Guarantees: No Redis usage, no token generation, no ConversationState/IdentityState modification.
+    // Dispatch password reset email (does not mutate ConversationState/IdentityState)
+    const sendResult = await sendEmail({
+      to: user.email,
+      subject: 'Northvale Account — Password Reset Request',
+      html: `<p>Hi ${user.name},</p><p>We received a request to reset your Northvale account password. Please visit your account security settings or contact support if you did not request this change.</p>`,
+      text: `Hi ${user.name},\n\nWe received a request to reset your Northvale account password. Please visit your account security settings or contact support if you did not request this change.`,
+    });
+
+    if (!sendResult.success) {
+      return {
+        success: false,
+        error: {
+          code: sendResult.error.code,
+          message: 'Failed to deliver password reset email. Please try again later.',
+        },
+      };
+    }
+
     return { success: true, data: { acknowledged: true } };
   } catch (error) {
     return {

@@ -40,6 +40,11 @@ import {
   type GetOrderOutput,
   type GetShipmentStatusOutput,
 } from '../../../tools/queries/order.tools.js';
+import {
+  getOrdersByUserId,
+  getOrderItemsByOrderId,
+  getProductById,
+} from '../../../persistence/repositories/marketplace.repository.js';
 
 // ---------------------------------------------------------------------------
 // Prompt template
@@ -146,25 +151,34 @@ export async function generateOrderResponse(params: {
   shipment: GetShipmentStatusOutput | null;
   knowledgeContext: string;
   userText: string;
+  itemsSummary?: string;
 }): Promise<string> {
-  const { order, shipment, knowledgeContext, userText } = params;
+  const { order, shipment, knowledgeContext, userText, itemsSummary } = params;
 
   const basePrompt = loadPrompt(ORDER_TRACKING_TEMPLATE, {});
+
+  const orderDate = order.createdAt
+    ? order.createdAt.toISOString().split('T')[0]
+    : 'unknown';
 
   const shipmentSummary = shipment
     ? `Shipment status: ${shipment.status}. Carrier: ${shipment.carrier ?? 'unknown'}. ` +
       `Tracking: ${shipment.trackingNumber ?? 'not yet assigned'}. ` +
-      `Estimated delivery: ${shipment.estimatedDelivery?.toISOString().split('T')[0] ?? 'unknown'}.`
+      `Estimated delivery: ${shipment.estimatedDelivery?.toISOString().split('T')[0] ?? 'not yet available'}.`
     : 'No shipment record found yet.';
 
   const contextPrompt =
     `${basePrompt}\n\n` +
-    `## Order Data\nOrder status: ${order.status}. Total: ${order.totalAmount}.\n\n` +
+    `## Order Data\nOrder status: ${order.status}. Order date: ${orderDate}. Total: $${order.totalAmount}. ` +
+    `Shipping destination: ${order.shippingAddressSnapshot}.` +
+    (itemsSummary ? ` Items: ${itemsSummary}.` : '') +
+    `\n\n` +
     `## Shipment Data\n${shipmentSummary}\n\n` +
     `## Relevant Policy Knowledge\n${knowledgeContext || 'No additional policy context available.'}\n\n` +
     `## Customer Message\n"${userText}"\n\n` +
-    `Respond helpfully to the customer based on the data above. ` +
-    `Do not reveal raw IDs or technical codes. Keep it concise.`;
+    `Respond helpfully to the customer based on the data above. Include the order date, items (if available), ` +
+    `shipping destination, tracking/carrier details, and a brief follow-up offer if they need further help. ` +
+    `Do not reveal internal technical codes. Keep it clear and concise.`;
 
   const ResponseSchema = z.object({ response: z.string().min(1) });
   const llmResult = await generateStructuredOutput(ResponseSchema, contextPrompt, {
@@ -260,18 +274,33 @@ export async function orderTrackingNode(
     (typeof state.lastKnownEntities?.orderId === 'string' ? state.lastKnownEntities.orderId : undefined);
 
   if (!orderId) {
+    const looksLikeShortId = /#\d+|\border\s+\d+\b/i.test(userText);
+    let recentOrdersHint = '';
+    if (typeof state.user?.id === 'string' && state.identity?.status && state.identity.status !== 'UNVERIFIED') {
+      try {
+        const recent = await getOrdersByUserId(state.user.id);
+        if (recent.length > 0) {
+          const lines = recent.slice(0, 5).map(
+            (o) => `• ${o.id} — ${o.status} ($${o.totalAmount}, ${o.createdAt.toISOString().split('T')[0]})`
+          );
+          recentOrdersHint = `\n\nHere are your recent orders for reference:\n${lines.join('\n')}`;
+        }
+      } catch {
+        // best-effort
+      }
+    }
+
+    const promptText = looksLikeShortId
+      ? "That doesn't look like a complete order ID. Please provide the full UUID order ID from your confirmation email or Orders page (e.g., xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)." + recentOrdersHint
+      : "I'd be happy to help track your order. Could you please provide your order ID? It should be in your confirmation email as a series of letters and numbers." + recentOrdersHint;
+
     return {
       workflowStatus: 'WAITING_FOR_USER_INPUT',
       pendingTask: {
         specialist,
         awaitingField: 'orderId',
       },
-      messages: [
-        new AIMessage(
-          "I'd be happy to help track your order. Could you please provide your order ID? " +
-            'It should be in your confirmation email as a series of letters and numbers.'
-        ),
-      ],
+      messages: [new AIMessage(promptText)],
     };
   }
 
@@ -368,11 +397,28 @@ export async function orderTrackingNode(
       ? knowledgeResult.data.map((h) => h.content).join('\n\n')
       : '';
 
+  let itemsSummary: string | undefined;
+  try {
+    const orderItems = await getOrderItemsByOrderId(order.id);
+    if (orderItems.length > 0) {
+      const itemLabels = await Promise.all(
+        orderItems.map(async (item) => {
+          const prod = await getProductById(item.productId);
+          return `${item.quantity}x ${prod?.name ?? 'Item'} ($${item.unitPrice})`;
+        })
+      );
+      itemsSummary = itemLabels.join(', ');
+    }
+  } catch {
+    // best-effort
+  }
+
   const responseText = await generateOrderResponse({
     order,
     shipment,
     knowledgeContext,
     userText,
+    itemsSummary,
   });
 
   return {

@@ -8,6 +8,7 @@
 import type { IdentityState } from './conversation-state.js';
 
 export const VERIFIED_TTL_MS = 15 * 60 * 1000; // 15 minutes
+export const USER_VERIFIED_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours (cross-conversation OTP cache)
 
 export type AuthMethod = 'bearer' | 'x-user-id' | 'guest';
 
@@ -15,8 +16,9 @@ export function resolveSessionIdentity(
   authMethod: AuthMethod | undefined,
   currentIdentity: IdentityState | null | undefined,
   now: Date = new Date(),
+  userVerifiedAt?: string | null,
 ): IdentityState {
-  // If already VERIFIED, check TTL
+  // If already VERIFIED in checkpoint, check TTL
   if (currentIdentity?.status === 'VERIFIED') {
     if (currentIdentity.verifiedAt) {
       const verifiedTimestamp = new Date(currentIdentity.verifiedAt).getTime();
@@ -37,6 +39,18 @@ export function resolveSessionIdentity(
       verificationMethod: null,
       verifiedAt: null,
     };
+  }
+
+  // Restore cross-conversation OTP verification for authenticated Bearer users (within 24h)
+  if (authMethod === 'bearer' && userVerifiedAt) {
+    const otpTs = new Date(userVerifiedAt).getTime();
+    if (!Number.isNaN(otpTs) && now.getTime() - otpTs < USER_VERIFIED_TTL_MS) {
+      return {
+        status: 'VERIFIED',
+        verificationMethod: 'email_otp',
+        verifiedAt: userVerifiedAt,
+      };
+    }
   }
 
   // Bearer users -> LIGHTLY_VERIFIED / session
