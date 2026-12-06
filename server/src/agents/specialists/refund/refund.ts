@@ -28,6 +28,7 @@ import { createBlockedResponse } from '../../../state/blocked-workflow.js';
 import { retrieveKnowledge } from '../../../knowledge/retrieval.js';
 import { recordAgentExecution, completeAgentExecutionSafely } from '../../../routing/events.js';
 import { getTurnContext } from '../../../shared/turn-context.js';
+import { getOrdersByUserId } from '../../../persistence/repositories/marketplace.repository.js';
 import {
   createRefund,
   createRefundMetadata,
@@ -563,12 +564,28 @@ export async function refundNode(
   }
 
   if (!orderId) {
+    let recentOrdersHint = '';
+    if (typeof state.user?.id === 'string' && state.identity?.status && state.identity.status !== 'UNVERIFIED') {
+      try {
+        const recent = await getOrdersByUserId(state.user.id);
+        if (recent.length > 0) {
+          const lines = recent.slice(0, 5).map(
+            (o) => `• ${o.id} — ${o.status} ($${o.totalAmount}, ${o.createdAt.toISOString().split('T')[0]})`
+          );
+          recentOrdersHint = `\n\nHere are your recent orders for reference:\n${lines.join('\n')}`;
+        }
+      } catch {
+        // best-effort
+      }
+    }
+
     return {
       workflowStatus: 'WAITING_FOR_USER_INPUT',
       messages: [
         new AIMessage(
           "I'd be happy to help with your refund. Could you please provide your order ID? " +
-            'You can find it in your order confirmation email.'
+            'You can find it in your order confirmation email.' +
+            recentOrdersHint
         ),
       ],
     };

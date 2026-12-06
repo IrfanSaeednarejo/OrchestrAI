@@ -471,12 +471,29 @@ export async function paymentNode(
       };
     }
 
+    if (/\b(supervisor|manager|human|escalate)\b/i.test(userText)) {
+      return {
+        workflowStatus: 'ESCALATED',
+        activeWorkflow: null,
+        messages: [
+          new AIMessage(
+            "I'm very sorry you've had to deal with this repeatedly—I understand how frustrating that is. " +
+              'I am connecting you with a human support supervisor right away to review your billing issue.'
+          ),
+        ],
+      };
+    }
+
+    const empatheticPrefix = /\b(frustrat|furious|ridiculous|disput|multiple chats|nobody)\b/i.test(userText)
+      ? "I'm sorry for the frustration with your billing issue—let's get this sorted out right away. "
+      : 'I would be glad to help you with your payment inquiry. ';
+
     return {
       workflowStatus: 'WAITING_FOR_USER_INPUT',
       messages: [
         new AIMessage(
-          "I would be glad to help you with your payment inquiry. Could you please provide your order ID? " +
-            'You can find it in your order confirmation email.'
+          empatheticPrefix +
+            'Could you please provide your order ID? You can find it in your order confirmation email.'
         ),
       ],
     };

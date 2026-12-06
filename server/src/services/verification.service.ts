@@ -18,8 +18,13 @@ export type IssueVerificationResult =
   | { error: 'VERIFICATION_SERVICE_UNAVAILABLE' | 'MAX_ATTEMPTS_EXCEEDED' };
 
 export const VERIFICATION_CODE_TTL_SECONDS = 600; // 10 minutes
+export const USER_VERIFIED_TTL_SECONDS = 24 * 60 * 60; // 24 hours
 const COOLDOWN_SECONDS = 60; // 60 seconds resend cooldown
 const MAX_ATTEMPTS = 5;
+
+function getUserVerifiedKey(userId: string): string {
+  return `verified:user:${userId}`;
+}
 
 interface VerificationData {
   code: string;
@@ -134,9 +139,12 @@ export const verificationService = {
       const data = JSON.parse(rawData) as VerificationData;
 
       if (data.code === submittedCode) {
-        // Success: delete the code and any lockout state
+        // Success: delete the code, clear lockout, and persist user-level verification (24h TTL)
         await redisClient.del(key);
         await redisClient.del(lockoutKey);
+        await redisClient.set(getUserVerifiedKey(userId), new Date().toISOString(), {
+          EX: USER_VERIFIED_TTL_SECONDS,
+        });
         return { success: true };
       }
 
@@ -172,6 +180,20 @@ export const verificationService = {
       }
       const data = JSON.parse(rawData) as VerificationData;
       return typeof data.code === 'string' ? data.code : null;
+    } catch {
+      return null;
+    }
+  },
+
+  /**
+   * Returns ISO timestamp if user completed OTP verification within USER_VERIFIED_TTL_SECONDS,
+   * or null if not verified / expired / Redis unavailable.
+   */
+  async getUserVerifiedAt(userId: string): Promise<string | null> {
+    try {
+      await connectRedis();
+      const val = await redisClient.get(getUserVerifiedKey(userId));
+      return typeof val === 'string' && val.length > 0 ? val : null;
     } catch {
       return null;
     }
